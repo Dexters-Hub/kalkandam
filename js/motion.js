@@ -121,10 +121,10 @@ export function crossfade(el, update) {
   if (!enabled) { update(); return; }
   gsap.killTweensOf(el);
   gsap.to(el, {
-    opacity: 0, y: -6, filter: 'blur(4px)', duration: 0.35, ease: 'power2.in',
+    opacity: 0, y: -4, duration: 0.15, ease: 'power2.in',
     onComplete: () => {
       update();
-      gsap.fromTo(el, { opacity: 0, y: 6, filter: 'blur(4px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', clearProps: 'filter' });
+      gsap.fromTo(el, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out' });
     },
   });
 }
@@ -153,7 +153,7 @@ export function indicator(container, className = 'chip-ind') {
       first = false;
       return;
     }
-    gsap.to(ind, { ...props, duration: 0.45, ease: 'power3.out' });
+    gsap.to(ind, { ...props, duration: 0.3, ease: 'power3.out' });
   };
 }
 

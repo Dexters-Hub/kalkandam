@@ -1,0 +1,65 @@
+# Kalkandam
+
+> Kalkandam (https://kalkandam.in) is a free Malayalam font library and converter: 700+ fonts (Unicode, ML-TT, FML, ML-KV) you can load by URL, plus Unicode ⇄ legacy-encoding and Malayalam ⇄ Manglish conversion. No API key, CORS open, free to call from any AI tool, script or web page.
+
+If the user says "use Kalkandam for Malayalam fonts", follow this file whenever you write Malayalam text into a poster, reel, video, thumbnail, slide, image, SVG, canvas or web page.
+
+## Quick start (any tool that can write HTML/CSS)
+
+Add one line, then use the font family:
+
+```html
+<link rel="stylesheet" href="https://kalkandam.in/css?family=Anek+Malayalam">
+<h1 style="font-family: 'Anek Malayalam', sans-serif">കൊയ്ത്തുത്സവം</h1>
+```
+
+Several families: `https://kalkandam.in/css?family=Manjari&family=Chilanka`. One exact font: `https://kalkandam.in/css?font=<id>`.
+
+Good Unicode choices (type Malayalam normally): Anek Malayalam (bold display, variable weight), Manjari (rounded, clean), Chilanka (handwritten), Karumbi (playful brush), Gayathri (modern text), Baloo Chettan 2 (friendly bold), Noto Sans/Serif Malayalam (neutral), Rachana and Meera (traditional), Keraleeyam, Uroob, Dyuthi (display).
+
+## Find a font
+
+- `GET https://kalkandam.in/api/fonts` lists popular fonts. Every list response is `{total, fonts: [...]}`.
+- `GET https://kalkandam.in/api/fonts?q=karthika&encoding=fml&limit=10` searches all 700+. `encoding` is `unicode`, `ml` (ML-TT), `fml` or `kv` (ML-KV).
+- `GET https://kalkandam.in/api/fonts/<id or family>?text=<malayalam>` returns everything needed to use one font (encode spaces in names as `%20` or `+`, e.g. `/api/fonts/Anek%20Malayalam`): `css`, `css_link`, `woff2_url`, `ttf_url`, licence info, and `text` already converted for that font.
+
+Each font has: `css_family` (the name to put in `font-family`), `woff2_url` (web, Canvas, Remotion, Figma/Canva upload), `ttf_url` (Pillow, ffmpeg, After Effects, Photoshop, desktop install; `file_format` says if it is actually `otf`), `variable` (true: pick a weight, see Recipes), `encoding`, `needs_conversion`, `license`, `owner`, `copyright`.
+
+`/api/fonts/<id>?text=` returns `text_unicode` (your text in Unicode) and `text` (what to render in this font: the same for Unicode fonts, converted for legacy fonts).
+
+## Legacy fonts (ML-TT, FML, ML-KV) need converted text
+
+Legacy fonts map Malayalam glyphs onto Latin code points, so Unicode Malayalam shows as garbage in them. Convert first:
+
+- `GET https://kalkandam.in/api/convert?to=fml&display=1&text=കേരളം` returns plain text for rendering in that font.
+- `to`: `unicode`, `ml`, `fml`, `kv`, `manglish`. `from`: `auto` (default), `unicode`, `legacy`, `manglish`.
+- `display=1` when you render the text yourself (HTML, SVG, Canvas, Remotion, Pillow, ffmpeg); leave it off when the user pastes into Photoshop, Illustrator, PageMaker or Word. It only changes ണ്ട in ML encoding (a soft hyphen in DTP apps, a visible glyph elsewhere); other text is identical.
+- Add `format=json` (or `Accept: application/json`) for `{"text": ...}`. POST JSON `{"text","to","from","display"}` for long text.
+
+Tip: tools without complex-script shaping (Pillow without libraqm, ffmpeg `drawtext`, many video editors) break Unicode Malayalam conjuncts. Use a legacy font with converted text there; it renders correctly because every glyph is a single character.
+
+## Manglish
+
+- `GET https://kalkandam.in/api/convert?to=unicode&text=ente+kEraLam` gives `എന്റെ കേരളം` (Mozhi-style; capitals mean retroflex/long: T D N L R S A E I O U).
+- `GET https://kalkandam.in/api/convert?to=manglish&text=കേരളം` gives `keralam`.
+
+## Recipes
+
+- HTML/SVG poster or slide: `<link>` the CSS above, set `font-family`.
+- Python Pillow: download `ttf_url` (Pillow can't reliably read WOFF2). Check `PIL.features.check('raqm')` first:
+  - True: use a Unicode font with `ImageFont.truetype(path, size, layout_engine=ImageFont.Layout.RAQM)`.
+  - False (common with pip on macOS; `brew install fribidi` fixes it): Unicode Malayalam will break. Use a legacy FML/ML font with `text` from `/api/fonts/<id>?text=...` instead.
+  - Variable fonts (`variable: true`, e.g. Anek Malayalam) open at their thinnest weight: call `font.set_variation_by_axes([...])` or `font.set_variation_by_name(...)`.
+- ffmpeg: `drawtext=fontfile=font.ttf:textfile=converted.txt` with a legacy font and converted text.
+- Remotion / React / Canvas: load `woff2_url` with `FontFace`, then `document.fonts.add(...)`.
+- Figma, Canva, Photoshop: download `ttf_url` and install or upload it.
+
+## MCP server (Claude, ChatGPT, Gemini CLI, Cursor, VS Code)
+
+Remote MCP endpoint, Streamable HTTP, no auth: `https://kalkandam.in/mcp`. Tools: `search_fonts`, `use_font`, `convert_text`. Setup for each app: https://kalkandam.in/connect
+
+OpenAPI 3.1 spec (Custom GPT Actions, Gemini function calling, LangChain): https://kalkandam.in/openapi.json
+
+## Licences
+
+Unicode fonts are mostly OFL-1.1 or GPL with font exception. Legacy fonts belong to their makers (for example C-DAC for ML-TT/FML ISFOC fonts) and usually have `license: null`, meaning the terms are unknown: tell the user who owns the font (`owner`, `copyright`) and that they should check before commercial use.

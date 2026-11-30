@@ -27,6 +27,7 @@
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions for AI tools">
   <link rel="manifest" href="./manifest.webmanifest">
 
   <script type="application/ld+json">
@@ -47,14 +48,14 @@
   }
   </script>
 
-  <script src="./js/theme.js?v=19"></script>
-  <link rel="stylesheet" href="./css/app.css?v=24">
+  <script src="./js/theme.js?v=40"></script>
+  <link rel="stylesheet" href="./css/app.css?v=40">
   <link rel="modulepreload" href="./js/malayalam.js?v=18">
-  <link rel="modulepreload" href="./js/motion.js?v=18">
-  <link rel="modulepreload" href="./js/common.js?v=18">
+  <link rel="modulepreload" href="./js/motion.js?v=40">
+  <link rel="modulepreload" href="./js/common.js?v=40">
   <script defer src="./vendor/gsap/gsap.min.js"></script>
   <script defer src="./vendor/gsap/Flip.min.js"></script>
-  <script type="module" src="./js/app.js?v=18"></script>
+  <script type="module" src="./js/app.js?v=40"></script>
 </head>
 <body>
   <a class="skip" href="#grid">Skip to fonts</a>
@@ -64,11 +65,14 @@
       <img class="brand-mark" src="./assets/icon.svg" width="32" height="32" alt="">
       <span class="brand-en">Kalkandam</span>
     </a>
-    <nav class="tabs" aria-label="Sections">
-      <a href="#fonts" data-tab="fonts">Fonts</a>
-      <a href="#convert" data-tab="convert">Convert</a>
-      <a href="#try" data-tab="try">Try your font</a>
-    </nav>
+    <div class="top-center">
+      <nav class="tabs" aria-label="Sections">
+        <a href="#fonts" data-tab="fonts">Fonts</a>
+        <a href="#convert" data-tab="convert">Convert</a>
+        <a href="#try" data-tab="try">Try your font</a>
+      </nav>
+      <a class="ai-link" href="/connect" aria-label="Use with AI"><span class="ai-full">Use with </span>AI<span class="ai-arrow" aria-hidden="true">→</span></a>
+    </div>
     <div class="top-actions">
       <button class="theme-toggle festive-toggle" id="festive-toggle" type="button" aria-pressed="false" aria-label="Turn on the Christmas theme" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 16.9 6.3 20l1.2-6.4-4.7-4.4 6.4-.8z"/></svg>
@@ -235,7 +239,8 @@
         <p class="foot-links">
           <a href="/letters">Malayalam alphabet</a>
           <a href="/about">About</a>
-          <a href="https://github.com/Dexters-Hub/kalkandam" target="_blank" rel="noopener">Source on GitHub</a>
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/connect#dev">MCP &amp; API</a>
           <a href="https://github.com/Dexters-Hub/kalkandam/issues/new" target="_blank" rel="noopener">Suggest a font</a>
           <a href="https://github.com/sponsors/Dexters-Hub" target="_blank" rel="noopener"><span aria-hidden="true">♥</span> Sponsor on GitHub</a>
         </p>
