@@ -1,6 +1,6 @@
 import { toManglish } from './malayalam.js?v=18';
 import * as motion from './motion.js?v=40';
-import { store, initThemeToggle, initToTop, initStars, trackVisit, initSiteStats, initFacts } from './common.js?v=42';
+import { store, initThemeToggle, initToTop, initStars, trackVisit, initSiteStats, initFacts } from './common.js?v=46';
 import { FACTS } from './facts.js?v=18';
 import { VOWELS, CONSONANT_GROUPS, CHILLUS, SIGNS, CONJUNCTS, DIGITS } from './letters-data.js?v=18';
 

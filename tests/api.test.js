@@ -114,3 +114,10 @@ test('fonts say whether they are variable and what file format they are', async 
 test('a malformed font name is a 400, not a crash', async () => {
   assert.equal((await call('/api/fonts/%E0')).status, 400);
 });
+
+test('a browser opening /mcp falls through to the page, mcp clients still get 405', async () => {
+  assert.equal(await call('/mcp', { headers: { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' } }), null);
+  assert.equal((await call('/mcp', { headers: { Accept: 'text/event-stream' } })).status, 405);
+  assert.equal((await call('/mcp', { headers: { Accept: 'text/html, text/event-stream' } })).status, 405);
+  assert.equal((await call('/mcp')).status, 405);
+});
