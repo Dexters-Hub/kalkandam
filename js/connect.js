@@ -93,7 +93,15 @@ function buildPrompt() {
   const thing = `${/^[aeiou]/i.test(kind.name) ? 'an' : 'a'} ${kind.name} (${kind.size})`;
   const what = text ? `with the Malayalam text “${text}”` : 'in Malayalam';
   const colours = `background ${palette.bg}, text ${palette.ink}, accent ${palette.accent}`;
-  return `${LLMS}\n\nMake ${thing} ${what} in the ${font ? font.display : 'Karumbi'} font from Kalkandam, using a ${palette.name} colour palette (${colours}).${text ? ' Put only this text on it.' : ''}`;
+  const ask = `${LLMS}\n\nMake ${thing} ${what} in the ${font ? font.display : 'Karumbi'} font from Kalkandam, using a ${palette.name} colour palette (${colours}).${text ? ' Put only this text on it.' : ''}`;
+  return font ? `${ask}\n\n${fontLinks(font)}` : ask;
+}
+
+const RAW = 'https://raw.githubusercontent.com/Dexters-Hub/kalkandam/main/';
+function fontLinks(font) {
+  const file = RAW + font.file.split('/').map(encodeURIComponent).join('/');
+  const legacy = font.encoding === 'unicode' ? '' : ` It's a legacy ${font.encoding.toUpperCase()} font, so convert the text for it first (see llms.txt).`;
+  return `The ${font.display} font: CSS https://kalkandam.in/css?font=${font.id} · font file ${file}${legacy}`;
 }
 
 // Display fonts like Karumbi draw well past their advance widths, which layout can't see.
