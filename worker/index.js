@@ -156,7 +156,7 @@ export default {
       url.hostname = 'kalkandam.in';
       return Response.redirect(url.toString(), 301);
     }
-    const apiResponse = await api(request, url, async () => FONTS);
+    const apiResponse = await api(request, url, FONTS);
     if (apiResponse) return apiResponse;
     const stats = env.STATS.get(env.STATS.idFromName('global'));
 

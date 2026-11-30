@@ -5,7 +5,7 @@ import { api, convert, looksLegacy, resolveFonts, handleRpc } from '../worker/ap
 
 const FONTS = JSON.parse(readFileSync(new URL('../data/fonts.json', import.meta.url)));
 const ORIGIN = 'https://kalkandam.in';
-const call = (path, init) => api(new Request(ORIGIN + path, init), new URL(ORIGIN + path), async () => FONTS);
+const call = (path, init) => api(new Request(ORIGIN + path, init), new URL(ORIGIN + path), FONTS);
 
 test('convert detects input and converts both ways', () => {
   assert.equal(convert('കേരളം', 'fml'), 'tIcfw');
@@ -87,7 +87,7 @@ test('MCP over HTTP: POST works, notifications get 202, GET is 405', async () =>
 test('font URLs use https on kalkandam.in and the local origin in dev', async () => {
   const urlFor = async (origin) => {
     const path = '/api/fonts/Manjari';
-    const res = await api(new Request(origin + path), new URL(origin + path), async () => FONTS);
+    const res = await api(new Request(origin + path), new URL(origin + path), FONTS);
     return (await res.json()).font.woff2_url;
   };
   assert.equal(await urlFor('http://kalkandam.in'), 'https://kalkandam.in/fonts/web/unicode-manjari-regular.woff2');
@@ -109,4 +109,8 @@ test('fonts say whether they are variable and what file format they are', async 
   assert.equal(anek.file_format, 'ttf');
   const chilanka = (await (await call('/api/fonts/Chilanka')).json()).font;
   assert.equal(chilanka.variable, false);
+});
+
+test('a malformed font name is a 400, not a crash', async () => {
+  assert.equal((await call('/api/fonts/%E0')).status, 400);
 });

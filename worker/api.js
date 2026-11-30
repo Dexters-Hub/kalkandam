@@ -1,40 +1,39 @@
-// Public, keyless API so any AI tool (Claude, ChatGPT, Gemini, Cursor, scripts) can use Kalkandam's
-// fonts and converters: JSON/text endpoints, a Google-Fonts-style CSS endpoint, and an MCP server.
+// Public font and conversion API: JSON/text endpoints, @font-face CSS, and a stateless MCP server.
 import { toLegacy, fromLegacy, toManglish, fromManglish, normalize } from '../js/malayalam.js';
 
-const REPO = 'Dexters-Hub/kalkandam';
-const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
+const RAW = 'https://raw.githubusercontent.com/Dexters-Hub/kalkandam/main/';
 const MAX_TEXT = 20000;
-export const TARGETS = ['unicode', 'ml', 'fml', 'kv', 'manglish'];
+const TARGETS = ['unicode', 'ml', 'fml', 'kv', 'manglish'];
 const LEGACY = new Set(['ml', 'fml', 'kv']);
+const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+const POPULAR = ['Anek Malayalam', 'Manjari', 'Chilanka', 'Gayathri', 'Karumbi', 'Noto Sans Malayalam', 'Noto Serif Malayalam', 'Baloo Chettan 2', 'Arima', 'Meera', 'Rachana', 'Keraleeyam', 'Uroob', 'Dyuthi'];
 
-export const CORS = {
+const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID',
   'Access-Control-Expose-Headers': 'Mcp-Session-Id, Mcp-Protocol-Version',
   'Access-Control-Max-Age': '86400',
 };
+const CACHE = { 'Cache-Control': 'public, max-age=3600' };
 
-const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body, null, 2), {
-  status,
-  headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', ...CORS, ...extra },
-});
 const text = (body, type, status = 200, extra = {}) => new Response(body, {
   status,
   headers: { 'Content-Type': `${type}; charset=utf-8`, 'X-Content-Type-Options': 'nosniff', ...CORS, ...extra },
 });
+const json = (body, status = 200, extra = {}) => text(JSON.stringify(body, null, 2), 'application/json', status, extra);
+const empty = (status, extra = {}) => new Response(null, { status, headers: { ...CORS, ...extra } });
 
-// ---------- fonts ----------
-
-const isVariable = (font) => /wght/.test(font.id);
-// Unicode fonts keep their real family name so weights group like Google Fonts; legacy ones are
-// prefixed with their collection because e.g. "Kala" exists as both ML-TT and FML.
-export const cssFamily = (font) => (font.encoding === 'unicode' ? font.family : `${font.collection} ${font.family}`);
+const fold = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
+const isVariable = (font) => font.id.includes('wght');
+// Legacy families are prefixed with their collection: "Kala" exists as both ML-TT and FML.
+const cssFamily = (font) => (font.encoding === 'unicode' ? font.family : `${font.collection} ${font.family}`);
+// Lower is closer to a plain regular style; prefer the Unicode collection over its MLU copy.
+const styleCost = (f) => (isVariable(f) ? 0 : Math.abs(400 - f.weight)) + (f.italic ? 1000 : 0) + (f.collection === 'Unicode' ? 0 : 0.5);
+const mostRegular = (list) => list.reduce((best, f) => (styleCost(f) < styleCost(best) ? f : best));
 
-export function describe(font, origin) {
-  const legacy = LEGACY.has(font.encoding);
+function describe(font, origin) {
   return {
     id: font.id,
     name: font.name,
@@ -45,7 +44,7 @@ export function describe(font, origin) {
     italic: font.italic,
     collection: font.collection,
     encoding: font.encoding,
-    needs_conversion: legacy,
+    needs_conversion: LEGACY.has(font.encoding),
     variable: isVariable(font),
     file_format: font.file.split('.').pop().toLowerCase(),
     css_url: `${origin}/css?font=${encodeURIComponent(font.id)}`,
@@ -58,9 +57,14 @@ export function describe(font, origin) {
   };
 }
 
-const fold = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+function popular(fonts) {
+  return POPULAR
+    .map((name) => fonts.filter((f) => f.encoding === 'unicode' && fold(f.family) === fold(name)))
+    .filter((styles) => styles.length)
+    .map(mostRegular);
+}
 
-export function findFonts(fonts, { query = '', encoding = '', collection = '', limit = 20 } = {}) {
+function findFonts(fonts, { query = '', encoding = '', collection = '', limit = 20 } = {}) {
   const q = fold(query);
   const enc = String(encoding || '').toLowerCase();
   const col = fold(collection);
@@ -70,17 +74,17 @@ export function findFonts(fonts, { query = '', encoding = '', collection = '', l
     if (col && fold(font.collection) !== col) continue;
     let score = 1;
     if (q) {
-      const fam = fold(font.family);
+      const family = fold(font.family);
       const name = fold(font.name);
       if (fold(font.id) === q) score = 100;
-      else if (fam === q) score = 90 - Math.abs(400 - font.weight) / 100 - (font.italic ? 1 : 0);
+      else if (family === q) score = 90 - styleCost(font) / 1000;
       else if (name === q) score = 80;
-      else if (fam.startsWith(q) || name.startsWith(q)) score = 60;
+      else if (family.startsWith(q) || name.startsWith(q)) score = 60;
       else if (name.includes(q) || fold(font.id).includes(q)) score = 40;
       else if (fold(`${font.designer} ${font.foundry} ${font.owner}`).includes(q)) score = 20;
       else continue;
     }
-    // Unicode fonts first when nothing else decides: they work everywhere without conversion.
+    // On a tie, Unicode fonts win: they need no conversion.
     if (font.encoding === 'unicode') score += 0.5;
     scored.push([score, font]);
   }
@@ -89,48 +93,49 @@ export function findFonts(fonts, { query = '', encoding = '', collection = '', l
   return { total: scored.length, fonts: scored.slice(0, n).map(([, f]) => f) };
 }
 
-// Resolve ids or family names ("Manjari", "unicode-manjari-bold", "FML Kala") to font records.
+// Accepts ids ("unicode-manjari-bold") or family names ("Manjari", "FML Kala"); a family gives all its styles.
 export function resolveFonts(fonts, refs) {
-  const out = [];
-  const seen = new Set();
-  const add = (f) => { if (!seen.has(f.id)) { seen.add(f.id); out.push(f); } };
+  const found = new Map();
   for (const ref of refs) {
     const r = fold(ref);
     if (!r) continue;
     const byId = fonts.find((f) => fold(f.id) === r);
-    if (byId) { add(byId); continue; }
-    const fam = fonts.filter((f) => fold(cssFamily(f)) === r || fold(f.family) === r || fold(f.name) === r);
-    if (fam.length) {
-      // A bare family name that exists in several collections: prefer the Unicode one.
-      const uni = fam.filter((f) => f.encoding === 'unicode');
-      (uni.length && fold(cssFamily(uni[0])) === r ? uni : fam.filter((f) => fold(cssFamily(f)) === fold(cssFamily(fam[0])))).forEach(add);
+    if (byId) {
+      found.set(byId.id, byId);
       continue;
     }
-    const loose = findFonts(fonts, { query: ref, limit: 1 }).fonts[0];
-    if (loose) add(loose);
+    const named = fonts.filter((f) => fold(cssFamily(f)) === r || fold(f.family) === r || fold(f.name) === r);
+    // A bare family name like "Arima" can exist in several collections; the Unicode one wins.
+    const unicode = named.filter((f) => f.encoding === 'unicode' && fold(cssFamily(f)) === r);
+    const family = unicode.length ? unicode : named.filter((f) => cssFamily(f) === cssFamily(named[0] ?? {}));
+    const matches = family.length ? family : findFonts(fonts, { query: ref, limit: 1 }).fonts;
+    for (const f of matches) found.set(f.id, f);
   }
-  return out;
+  return [...found.values()];
 }
 
-export function fontCss(list, origin) {
-  return list.map((font) => [
-    `/* ${font.name} (${font.collection}${LEGACY.has(font.encoding) ? `, ${font.encoding.toUpperCase()} encoding: convert Unicode text first, ${origin}/api/convert?to=${font.encoding}&display=1&text=...` : ''}) */`,
-    '@font-face {',
-    `  font-family: '${cssFamily(font).replace(/'/g, "\\'")}';`,
-    `  font-style: ${font.italic ? 'italic' : 'normal'};`,
-    `  font-weight: ${isVariable(font) ? '100 900' : font.weight};`,
-    '  font-display: swap;',
-    `  src: url(${origin}/${encodePath(font.web)}) format('woff2');`,
-    '}',
-  ].join('\n')).join('\n\n') + '\n';
+function fontCss(list, origin) {
+  return list.map((font) => {
+    const note = LEGACY.has(font.encoding)
+      ? `, ${font.encoding.toUpperCase()} encoding: render text from ${origin}/api/convert?to=${font.encoding}&display=1&text=…`
+      : '';
+    return [
+      `/* ${font.name} (${font.collection}${note}) */`,
+      '@font-face {',
+      `  font-family: '${cssFamily(font).replace(/'/g, "\\'")}';`,
+      `  font-style: ${font.italic ? 'italic' : 'normal'};`,
+      `  font-weight: ${isVariable(font) ? '100 900' : font.weight};`,
+      '  font-display: swap;',
+      `  src: url(${origin}/${encodePath(font.web)}) format('woff2');`,
+      '}',
+    ].join('\n');
+  }).join('\n\n') + '\n';
 }
 
-// ---------- conversion ----------
-
-const looksUnicode = (s) => /[ഀ-ൿ]/.test(s);
-// Legacy-encoded text uses Latin-1 symbols and few vowels ("C¶s¯", "tIcfw"); Manglish reads like words.
+const looksUnicode = (s) => /[\u0D00-\u0D7F]/.test(s);
+// Legacy-encoded text has Latin-1 symbols and few vowels ("C¶s¯", "tIcfw"); Manglish reads like words.
 export function looksLegacy(s) {
-  if (/[\u0080-ÿ{}[\]\\|^`]/.test(s)) return true;
+  if (/[\u0080-\u00FF{}[\]\\|^`]/.test(s)) return true;
   const letters = s.match(/[A-Za-z]/g) || [];
   if (!letters.length) return false;
   const vowels = (s.match(/[aeiouAEIOU]/g) || []).length;
@@ -142,42 +147,59 @@ export function convert(input, to, { from = 'auto', display = false } = {}) {
   to = String(to || '').toLowerCase();
   from = String(from || 'auto').toLowerCase();
   if (!TARGETS.includes(to)) throw new RangeError(`"to" must be one of ${TARGETS.join(', ')}`);
-  if (!['auto', 'unicode', 'legacy', 'manglish', ...LEGACY].includes(from)) throw new RangeError('"from" must be auto, unicode, legacy (ml/fml/kv) or manglish');
-  if (from === 'auto') from = looksUnicode(src) ? 'unicode' : (looksLegacy(src) ? 'legacy' : 'manglish');
+  if (from === 'auto') from = looksUnicode(src) ? 'unicode' : looksLegacy(src) ? 'legacy' : 'manglish';
   if (LEGACY.has(from)) from = 'legacy';
 
-  let unicode;
-  if (from === 'unicode') unicode = normalize(src);
-  else if (from === 'legacy') unicode = fromLegacy(src);
-  else unicode = fromManglish(src);
+  const decoders = { unicode: normalize, legacy: fromLegacy, manglish: fromManglish };
+  if (!decoders[from]) throw new RangeError('"from" must be auto, unicode, legacy (ml/fml/kv) or manglish');
+  const unicode = decoders[from](src);
 
   if (to === 'unicode') return unicode;
   if (to === 'manglish') return toManglish(unicode);
   return toLegacy(unicode, to, { forDisplay: Boolean(display) });
 }
 
-// ---------- MCP (Streamable HTTP, stateless, JSON responses) ----------
+function useFont(fonts, ref, sample, origin) {
+  const matches = resolveFonts(fonts, [ref]);
+  if (!matches.length) return null;
+  const font = mostRegular(matches);
+  const family = cssFamily(font);
+  const out = {
+    font: describe(font, origin),
+    css: fontCss(resolveFonts(fonts, [family]), origin),
+    css_link: `<link rel="stylesheet" href="${origin}/css?family=${encodeURIComponent(family)}">`,
+    css_rule: `font-family: '${family}', sans-serif;`,
+  };
+  if (sample == null || sample === '') return out;
 
-const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+  out.text_unicode = convert(sample, 'unicode');
+  out.text = out.text_unicode;
+  if (LEGACY.has(font.encoding)) {
+    out.text = convert(out.text_unicode, font.encoding, { from: 'unicode', display: true });
+    out.text_for_design_apps = convert(out.text_unicode, font.encoding, { from: 'unicode' });
+    out.note = `${font.collection} is a legacy font: render "text", not the Unicode. Paste "text_for_design_apps" into Photoshop, Illustrator or PageMaker.`;
+  }
+  return out;
+}
 
-const INSTRUCTIONS = `Kalkandam (kalkandam.in) hosts 700+ Malayalam fonts (Unicode and legacy ML-TT, FML, ML-KV) and converters.
-Workflow for posters, reels, thumbnails, slides, web pages and images:
-1. search_fonts to pick a font (Unicode fonts such as Anek Malayalam, Manjari, Chilanka, Karumbi, Gayathri work directly).
-2. use_font with the font and the Malayalam text: it returns the CSS @font-face (paste into HTML/SVG), the WOFF2 and TTF URLs (for Pillow, ffmpeg drawtext, Canvas, Remotion, After Effects, Figma, Canva uploads) and the text already converted to the encoding that font needs.
-3. Legacy fonts (ML-TT, FML, ML-KV) do NOT render Unicode Malayalam: always use the converted text use_font or convert_text returns. Legacy fonts are also the safest choice for tools without complex-script shaping (Pillow without libraqm, ffmpeg drawtext, old design apps), because each glyph is a plain character.
-4. convert_text also turns Manglish (e.g. "ente keralam") into Malayalam and back.
-Always show the user the font's licence/owner info when you hand over a design.`;
+const INSTRUCTIONS = `Kalkandam (kalkandam.in) has 700+ Malayalam fonts (Unicode, and legacy ML-TT, FML and ML-KV) and text converters.
+For posters, reels, thumbnails, slides, web pages and images:
+1. Pick a font with search_fonts. Unicode fonts such as Manjari, Chilanka, Karumbi and Gayathri take normal Malayalam text.
+2. Call use_font with the font and the text. It returns @font-face CSS, WOFF2 and TTF URLs, and the text in the encoding that font needs.
+3. Legacy fonts (ML-TT, FML, ML-KV) can't render Unicode Malayalam: always use the converted text. They are also the safe choice for tools without complex-script shaping (Pillow without libraqm, ffmpeg drawtext), since each glyph is one character.
+4. convert_text also turns Manglish ("ente kEraLam") into Malayalam and back.
+Tell the user each font's licence and owner when you hand over a design.`;
 
 const TOOLS = [
   {
     name: 'search_fonts',
     title: 'Search Malayalam fonts',
-    description: 'Search the 700+ Malayalam fonts on kalkandam.in by name, family, designer or foundry, optionally filtered by encoding. Returns ids, CSS family names, CSS/WOFF2/TTF URLs and licence info. Call with no query to list popular Unicode fonts.',
+    description: 'Search the 700+ Malayalam fonts on kalkandam.in by name, family, designer or foundry, optionally by encoding. Returns ids, CSS family names, CSS/WOFF2/TTF URLs and licence info. With no query, lists popular Unicode fonts.',
     inputSchema: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: 'Font name, family, designer or foundry, e.g. "Anek Malayalam", "Manjari", "Karthika", "SMC".' },
-        encoding: { type: 'string', enum: ['unicode', 'ml', 'fml', 'kv'], description: 'unicode works with normal Malayalam text; ml/fml/kv are legacy fonts that need converted text.' },
+        query: { type: 'string', description: 'Font name, family, designer or foundry, e.g. "Manjari", "Karthika", "SMC".' },
+        encoding: { type: 'string', enum: ['unicode', 'ml', 'fml', 'kv'], description: 'unicode takes normal Malayalam text; ml, fml and kv are legacy fonts that need converted text.' },
         limit: { type: 'integer', minimum: 1, maximum: 100, default: 20 },
       },
     },
@@ -186,11 +208,11 @@ const TOOLS = [
   {
     name: 'use_font',
     title: 'Use a Malayalam font',
-    description: 'Get everything needed to render Malayalam text in a font: CSS @font-face, WOFF2/TTF download URLs, and (if text is given) the text converted to the encoding that font needs. Use this before writing HTML, SVG, canvas, video or image code with Malayalam text.',
+    description: 'Everything needed to render Malayalam text in one font: @font-face CSS, WOFF2/TTF URLs, licence, and the given text converted to the encoding the font needs. Call it before writing HTML, SVG, canvas, video or image code with Malayalam text.',
     inputSchema: {
       type: 'object',
       properties: {
-        font: { type: 'string', description: 'Font id from search_fonts, or a family/name such as "Anek Malayalam" or "FML Karthika".' },
+        font: { type: 'string', description: 'Font id from search_fonts, or a family name such as "Manjari" or "FML Karthika".' },
         text: { type: 'string', description: 'Malayalam text (Unicode or Manglish) to prepare for this font.' },
       },
       required: ['font'],
@@ -200,14 +222,14 @@ const TOOLS = [
   {
     name: 'convert_text',
     title: 'Convert Malayalam text',
-    description: 'Convert Malayalam between Unicode, legacy font encodings (ml = ML-TT, fml = FML, kv = ML-KV) and Manglish (Latin transliteration). Input type is detected automatically unless "from" is given.',
+    description: 'Convert Malayalam between Unicode, legacy font encodings (ml = ML-TT, fml = FML, kv = ML-KV) and Manglish. The input type is detected unless "from" is given.',
     inputSchema: {
       type: 'object',
       properties: {
-        text: { type: 'string', description: `Text to convert (up to ${MAX_TEXT} characters).` },
+        text: { type: 'string', description: `Text to convert, up to ${MAX_TEXT} characters.` },
         to: { type: 'string', enum: TARGETS },
         from: { type: 'string', enum: ['auto', 'unicode', 'legacy', 'manglish'], default: 'auto' },
-        display: { type: 'boolean', default: false, description: 'For legacy targets: true when the result will be rendered in a browser/HTML/SVG (uses a visible glyph for ണ്ട), false for pasting into Photoshop, Illustrator, PageMaker or Word.' },
+        display: { type: 'boolean', default: false, description: 'Legacy targets only: true when you render the text yourself (HTML, SVG, canvas, Pillow), false when the user pastes it into Photoshop, Illustrator, PageMaker or Word.' },
       },
       required: ['text', 'to'],
     },
@@ -215,197 +237,156 @@ const TOOLS = [
   },
 ];
 
-const POPULAR = ['Anek Malayalam', 'Manjari', 'Chilanka', 'Gayathri', 'Karumbi', 'Noto Sans Malayalam', 'Noto Serif Malayalam', 'Baloo Chettan 2', 'Arima', 'Meera', 'Rachana', 'Keraleeyam', 'Uroob', 'Dyuthi'];
-
-const styleCost = (f) => (isVariable(f) ? 0 : Math.abs(400 - f.weight)) + (f.italic ? 1000 : 0) + (f.collection === 'Unicode' ? 0 : 0.5);
-
-function popular(fonts) {
-  const out = [];
-  for (const fam of POPULAR) {
-    const all = fonts.filter((x) => x.encoding === 'unicode' && fold(x.family) === fold(fam));
-    if (all.length) out.push(all.reduce((best, f) => (styleCost(f) < styleCost(best) ? f : best)));
-  }
-  return out;
-}
-
-export function useFont(fonts, ref, sample, origin) {
-  const matches = resolveFonts(fonts, [ref]);
-  if (!matches.length) return null;
-  // A family name gives several styles; hand back the regular one.
-  const font = matches.reduce((best, f) => (styleCost(f) < styleCost(best) ? f : best));
-  const family = resolveFonts(fonts, [cssFamily(font)]);
-  const legacy = LEGACY.has(font.encoding);
-  const out = {
-    font: describe(font, origin),
-    css: fontCss(family.length ? family : [font], origin),
-    css_link: `<link rel="stylesheet" href="${origin}/css?family=${encodeURIComponent(cssFamily(font))}">`,
-    css_rule: `font-family: '${cssFamily(font)}', 'Anek Malayalam', sans-serif;`,
-  };
-  if (sample != null && sample !== '') {
-    const unicode = convert(sample, 'unicode');
-    out.text_unicode = unicode;
-    if (legacy) {
-      out.text = convert(unicode, font.encoding, { from: 'unicode', display: true });
-      out.text_for_design_apps = convert(unicode, font.encoding, { from: 'unicode' });
-      out.note = `${font.collection} is a legacy font: render "text" (not the Unicode) in this font. Use "text_for_design_apps" when pasting into Photoshop/Illustrator/PageMaker.`;
-    } else {
-      out.text = unicode;
-    }
-  }
-  return out;
-}
-
-const toolResult = (data) => ({
-  content: [{ type: 'text', text: typeof data === 'string' ? data : JSON.stringify(data, null, 2) }],
-  ...(typeof data === 'string' ? {} : { structuredContent: data }),
-});
+const toolResult = (data) => ({ content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data });
 const toolError = (message) => ({ content: [{ type: 'text', text: message }], isError: true });
 
 function callTool(name, args, fonts, origin) {
   args = args && typeof args === 'object' ? args : {};
   try {
-    if (name === 'search_fonts') {
-      if (!args.query && !args.encoding) {
-        return toolResult({ note: 'Popular Unicode fonts. Pass query or encoding to search all 700+.', fonts: popular(fonts).map((f) => describe(f, origin)) });
+    switch (name) {
+      case 'search_fonts': {
+        if (!args.query && !args.encoding) {
+          return toolResult({ note: 'Popular Unicode fonts. Pass query or encoding to search all 700+.', fonts: popular(fonts).map((f) => describe(f, origin)) });
+        }
+        const { total, fonts: found } = findFonts(fonts, args);
+        return toolResult({ total, fonts: found.map((f) => describe(f, origin)) });
       }
-      const { total, fonts: found } = findFonts(fonts, args);
-      return toolResult({ total, fonts: found.map((f) => describe(f, origin)) });
+      case 'use_font': {
+        const out = useFont(fonts, args.font, args.text, origin);
+        return out ? toolResult(out) : toolError(`No font matches "${args.font}". Try search_fonts.`);
+      }
+      case 'convert_text':
+        return toolResult({ text: convert(args.text, args.to, { from: args.from, display: args.display }) });
+      default:
+        return null;
     }
-    if (name === 'use_font') {
-      const out = useFont(fonts, args.font, args.text, origin);
-      return out ? toolResult(out) : toolError(`No font matches "${args.font}". Try search_fonts.`);
-    }
-    if (name === 'convert_text') {
-      return toolResult({ text: convert(args.text, args.to, { from: args.from, display: args.display }) });
-    }
-    return null;
   } catch (err) {
     return toolError(err.message);
   }
 }
 
+const rpcResult = (id, result) => ({ jsonrpc: '2.0', id, result });
 const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
 export function handleRpc(msg, fonts, origin) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return rpcError(msg?.id, -32600, 'Invalid Request');
   const { id, method, params = {} } = msg;
-  if (id === undefined) return null; // notification
+  // Notifications carry no id and get no reply.
+  if (id === undefined) return null;
   switch (method) {
-    case 'initialize': {
-      const asked = params.protocolVersion;
-      return {
-        jsonrpc: '2.0',
-        id,
-        result: {
-          protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
-          capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'kalkandam', title: 'Kalkandam Malayalam fonts', version: '1.0.0', websiteUrl: origin },
-          instructions: INSTRUCTIONS,
-        },
-      };
-    }
+    case 'initialize':
+      return rpcResult(id, {
+        protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0],
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: 'kalkandam', title: 'Kalkandam Malayalam fonts', version: '1.0.0', websiteUrl: origin },
+        instructions: INSTRUCTIONS,
+      });
     case 'ping':
-      return { jsonrpc: '2.0', id, result: {} };
+      return rpcResult(id, {});
     case 'tools/list':
-      return { jsonrpc: '2.0', id, result: { tools: TOOLS } };
+      return rpcResult(id, { tools: TOOLS });
     case 'tools/call': {
       const result = callTool(params.name, params.arguments, fonts, origin);
-      return result ? { jsonrpc: '2.0', id, result } : rpcError(id, -32602, `Unknown tool: ${params.name}`);
+      return result ? rpcResult(id, result) : rpcError(id, -32602, `Unknown tool: ${params.name}`);
     }
-    case 'resources/list':
-      return { jsonrpc: '2.0', id, result: { resources: [] } };
-    case 'prompts/list':
-      return { jsonrpc: '2.0', id, result: { prompts: [] } };
     default:
       return rpcError(id, -32601, `Method not found: ${method}`);
   }
 }
 
+// Streamable HTTP without server-initiated streams: POST only, JSON replies.
 async function mcp(request, fonts, origin) {
-  if (request.method === 'GET') {
-    // No server-initiated stream; clients fall back to plain POST.
-    return new Response(null, { status: 405, headers: { Allow: 'POST', ...CORS } });
-  }
-  if (request.method === 'DELETE') return new Response(null, { status: 405, headers: { Allow: 'POST', ...CORS } });
-  if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST', ...CORS } });
+  if (request.method !== 'POST') return empty(405, { Allow: 'POST' });
   const raw = await request.text();
   if (raw.length > 100_000) return json(rpcError(null, -32600, 'Request too large'), 413);
   let body;
-  try { body = JSON.parse(raw); } catch { return json(rpcError(null, -32700, 'Parse error'), 400); }
-  if (Array.isArray(body)) {
-    const replies = body.map((m) => handleRpc(m, fonts, origin)).filter(Boolean);
-    return replies.length ? json(replies) : new Response(null, { status: 202, headers: CORS });
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json(rpcError(null, -32700, 'Parse error'), 400);
   }
-  const reply = handleRpc(body, fonts, origin);
-  return reply ? json(reply) : new Response(null, { status: 202, headers: CORS });
+  const replies = (Array.isArray(body) ? body : [body]).map((m) => handleRpc(m, fonts, origin)).filter(Boolean);
+  if (!replies.length) return empty(202);
+  return json(Array.isArray(body) ? replies : replies[0]);
 }
 
-// ---------- HTTP routes ----------
-
-async function params(request, url) {
+async function readParams(request, url) {
   const out = Object.fromEntries(url.searchParams);
-  if (request.method === 'POST') {
-    const type = request.headers.get('Content-Type') || '';
-    const raw = (await request.text()).slice(0, MAX_TEXT * 4 + 2000);
-    if (type.includes('application/json')) {
-      try { Object.assign(out, JSON.parse(raw)); } catch { throw new RangeError('Body is not valid JSON'); }
-    } else if (type.includes('application/x-www-form-urlencoded')) {
-      Object.assign(out, Object.fromEntries(new URLSearchParams(raw)));
-    } else if (raw) {
-      out.text = raw;
+  if (request.method !== 'POST') return out;
+  const type = request.headers.get('Content-Type') || '';
+  const raw = (await request.text()).slice(0, MAX_TEXT * 4);
+  if (type.includes('application/json')) {
+    try {
+      Object.assign(out, JSON.parse(raw));
+    } catch {
+      throw new RangeError('Body is not valid JSON');
     }
+  } else if (type.includes('application/x-www-form-urlencoded')) {
+    Object.assign(out, Object.fromEntries(new URLSearchParams(raw)));
+  } else if (raw) {
+    out.text = raw;
   }
   return out;
 }
 
 const truthy = (v) => v === true || v === 1 || /^(1|true|yes)$/i.test(String(v ?? ''));
+const isApiPath = (path) => path === '/mcp' || path === '/css' || path === '/api/convert' || path === '/api/fonts' || path.startsWith('/api/fonts/');
 
-// Returns a Response for API paths, or null to let static assets handle it.
-export async function api(request, url, loadFonts) {
+// Returns a Response for API paths, or null so the caller serves static assets.
+export async function api(request, url, fonts) {
   const path = url.pathname.replace(/\/+$/, '') || '/';
-  const isApi = path === '/mcp' || path === '/css' || path.startsWith('/api/fonts') || path === '/api/convert';
-  if (!isApi) return null;
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (!isApiPath(path)) return null;
+  if (request.method === 'OPTIONS') return empty(204);
   const origin = /(^|\.)kalkandam\.in$/.test(url.hostname) ? 'https://kalkandam.in' : url.origin;
-  const fonts = await loadFonts();
-
   if (path === '/mcp') return mcp(request, fonts, origin);
+  if (!['GET', 'HEAD', 'POST'].includes(request.method)) return empty(405, { Allow: 'GET, HEAD, POST' });
 
-  if (!['GET', 'HEAD', 'POST'].includes(request.method)) return json({ error: 'method' }, 405);
   let p;
-  try { p = await params(request, url); } catch (err) { return json({ error: err.message }, 400); }
-  const cache = { 'Cache-Control': 'public, max-age=3600' };
+  try {
+    p = await readParams(request, url);
+  } catch (err) {
+    return json({ error: err.message }, 400);
+  }
 
   if (path === '/css') {
-    const refs = [...url.searchParams.getAll('family'), ...url.searchParams.getAll('font')]
-      .flatMap((v) => v.split(/[|,]/));
+    const refs = [...url.searchParams.getAll('family'), ...url.searchParams.getAll('font')].flatMap((v) => v.split(/[|,]/));
     const list = resolveFonts(fonts, refs);
-    if (!list.length) return text('/* No fonts matched. Use ?family=Anek+Malayalam or ?font=<id> (ids: /api/fonts) */\n', 'text/css', 404);
-    return text(fontCss(list, origin), 'text/css', 200, cache);
+    if (!list.length) return text('/* No fonts matched. Use ?family=Manjari or ?font=<id> (ids: /api/fonts) */\n', 'text/css', 404);
+    return text(fontCss(list, origin), 'text/css', 200, CACHE);
   }
 
   if (path === '/api/fonts') {
     if (!p.q && !p.query && !p.encoding && !p.collection && !p.limit) {
-      return json({ total: fonts.length, note: 'Popular Unicode fonts. Search all with ?q=name&encoding=unicode|ml|fml|kv&limit=20', fonts: popular(fonts).map((f) => describe(f, origin)) }, 200, cache);
+      return json({ total: fonts.length, note: 'Popular Unicode fonts. Search all with ?q=name&encoding=unicode|ml|fml|kv&limit=20', fonts: popular(fonts).map((f) => describe(f, origin)) }, 200, CACHE);
     }
     const { total, fonts: found } = findFonts(fonts, { query: p.q || p.query, encoding: p.encoding, collection: p.collection, limit: p.limit });
-    return json({ total, fonts: found.map((f) => describe(f, origin)) }, 200, cache);
+    return json({ total, fonts: found.map((f) => describe(f, origin)) }, 200, CACHE);
   }
 
   if (path.startsWith('/api/fonts/')) {
-    const ref = decodeURIComponent(path.slice('/api/fonts/'.length));
+    let ref;
+    try {
+      ref = decodeURIComponent(path.slice('/api/fonts/'.length));
+    } catch {
+      return json({ error: 'Font name is not valid URL encoding' }, 400);
+    }
     let out;
-    try { out = useFont(fonts, ref, p.text, origin); } catch (err) { return json({ error: err.message }, 400); }
-    return out ? json(out, 200, cache) : json({ error: `No font matches "${ref}"` }, 404);
+    try {
+      out = useFont(fonts, ref, p.text, origin);
+    } catch (err) {
+      return json({ error: err.message }, 400);
+    }
+    return out ? json(out, 200, CACHE) : json({ error: `No font matches "${ref}"` }, 404);
   }
 
-  // /api/convert
   if (p.text == null) return json({ error: 'Pass text and to, e.g. /api/convert?to=ml&text=കേരളം', targets: TARGETS }, 400);
   let result;
-  try { result = convert(p.text, p.to, { from: p.from, display: truthy(p.display) }); } catch (err) { return json({ error: err.message }, 400); }
-  // Plain text by default so browsing agents (ChatGPT, Gemini) can read the answer straight off the page.
-  if (p.format === 'json' || /^application\/json/.test(request.headers.get('Accept') || '')) {
-    return json({ text: result, to: p.to });
+  try {
+    result = convert(p.text, p.to, { from: p.from, display: truthy(p.display) });
+  } catch (err) {
+    return json({ error: err.message }, 400);
   }
+  // Plain text by default, so browsing agents can read the answer straight off the page.
+  if (p.format === 'json' || /^application\/json/.test(request.headers.get('Accept') || '')) return json({ text: result, to: p.to });
   return text(result, 'text/plain');
 }
