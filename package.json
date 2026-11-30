@@ -25,6 +25,7 @@
   },
   "scripts": {
     "start": "node scripts/serve.mjs",
+    "dev": "wrangler dev --port 8787 --local-upstream localhost:8787",
     "build:fonts": "python3 scripts/build_fonts.py",
     "test": "node --test",
     "vendor:gsap": "mkdir -p vendor/gsap && cp node_modules/gsap/dist/gsap.min.js node_modules/gsap/dist/Flip.min.js vendor/gsap/"

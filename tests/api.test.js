@@ -83,3 +83,14 @@ test('MCP over HTTP: POST works, notifications get 202, GET is 405', async () =>
   assert.equal((await post({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
   assert.equal((await call('/mcp')).status, 405);
 });
+
+test('font URLs use https on kalkandam.in and the local origin in dev', async () => {
+  const urlFor = async (origin) => {
+    const path = '/api/fonts/Manjari';
+    const res = await api(new Request(origin + path), new URL(origin + path), async () => FONTS);
+    return (await res.json()).font.woff2_url;
+  };
+  assert.equal(await urlFor('http://kalkandam.in'), 'https://kalkandam.in/fonts/web/unicode-manjari-regular.woff2');
+  assert.equal(await urlFor('http://www.kalkandam.in'), 'https://kalkandam.in/fonts/web/unicode-manjari-regular.woff2');
+  assert.equal(await urlFor('http://localhost:8787'), 'http://localhost:8787/fonts/web/unicode-manjari-regular.woff2');
+});
