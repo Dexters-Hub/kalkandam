@@ -1137,6 +1137,11 @@ async function main() {
   safely(() => { setTabIndicator = motion.indicator($('.tabs'), 'tab-ind'); });
   window.addEventListener('hashchange', route);
   route();
+  $('.brand').addEventListener('click', (e) => {
+    if (currentView !== 'fonts') return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: motion.enabled ? 'smooth' : 'auto' });
+  });
 
   safely(motion.intro);
   safely(() => motion.revealCards($$('#grid .card')));
