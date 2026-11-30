@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "fonts"
 WEB = FONTS / "web"
 OUT = ROOT / "data" / "fonts.json"
+# Makers who sell their fonts (issue #47).
+PAID_OWNERS = {"Veerankutty"}
 
 COLLECTIONS = {
     "unicode": ("Unicode", "unicode"),
@@ -128,6 +130,8 @@ def legacy_rights(font):
             m = re.search(r"(?:\(c\)|©)\s*(?:\d{4}(?:-\d+)?,?\s*)?(?:by\s+)?([^.,\d][^.,]*?)(?:,|\.|\s+\d{4}|$)", notice, re.I)
             if m and m.group(1).strip().lower() not in ("all rights reserved",):
                 out["owner"] = m.group(1).strip()[:60]
+        if out.get("owner") in PAID_OWNERS:
+            out["rights"] = "paid"
     return out
 
 

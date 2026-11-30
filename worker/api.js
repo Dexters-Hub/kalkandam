@@ -51,6 +51,7 @@ function describe(font, origin) {
     woff2_url: `${origin}/${encodePath(font.web)}`,
     ttf_url: RAW + encodePath(font.file),
     license: font.license || null,
+    paid: font.rights === 'paid',
     owner: font.owner || font.foundry || font.designer || null,
     copyright: font.copyright || null,
   };
