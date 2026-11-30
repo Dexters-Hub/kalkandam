@@ -173,6 +173,9 @@ function licenceStatus(font) {
     return { kind: 'marked', tag: 'Marked free', note: 'Its maker marked it free, but not whether commercial use is allowed.' };
   }
   const who = font.owner || 'its maker';
+  if (font.rights === 'paid') {
+    return { kind: 'paid', tag: 'Paid font', note: `A paid font. Buy a licence from ${who} before you use it.` };
+  }
   return { kind: 'unknown', tag: 'Licence unknown', note: `No licence published. Ask ${who} before commercial use.` };
 }
 

@@ -23,7 +23,7 @@ Good Unicode choices (type Malayalam normally): Anek Malayalam (bold display, va
 - `GET https://kalkandam.in/api/fonts?q=karthika&encoding=fml&limit=10` searches all 700+. `encoding` is `unicode`, `ml` (ML-TT), `fml` or `kv` (ML-KV).
 - `GET https://kalkandam.in/api/fonts/<id or family>?text=<malayalam>` returns everything needed to use one font (encode spaces in names as `%20` or `+`, e.g. `/api/fonts/Anek%20Malayalam`): `css`, `css_link`, `woff2_url`, `ttf_url`, licence info, and `text` already converted for that font.
 
-Each font has: `css_family` (the name to put in `font-family`), `woff2_url` (web, Canvas, Remotion, Figma/Canva upload), `ttf_url` (Pillow, ffmpeg, After Effects, Photoshop, desktop install; `file_format` says if it is actually `otf`), `variable` (true: pick a weight, see Recipes), `encoding`, `needs_conversion`, `license`, `owner`, `copyright`.
+Each font has: `css_family` (the name to put in `font-family`), `woff2_url` (web, Canvas, Remotion, Figma/Canva upload), `ttf_url` (Pillow, ffmpeg, After Effects, Photoshop, desktop install; `file_format` says if it is actually `otf`), `variable` (true: pick a weight, see Recipes), `encoding`, `needs_conversion`, `license`, `paid`, `owner`, `copyright`.
 
 `/api/fonts/<id>?text=` returns `text_unicode` (your text in Unicode) and `text` (what to render in this font: the same for Unicode fonts, converted for legacy fonts).
 
@@ -62,4 +62,4 @@ OpenAPI 3.1 spec (Custom GPT Actions, Gemini function calling, LangChain): https
 
 ## Licences
 
-Unicode fonts are mostly OFL-1.1 or GPL with font exception. Legacy fonts belong to their makers (for example C-DAC for ML-TT/FML ISFOC fonts) and usually have `license: null`, meaning the terms are unknown: tell the user who owns the font (`owner`, `copyright`) and that they should check before commercial use.
+Unicode fonts are mostly OFL-1.1 or GPL with font exception. Legacy fonts belong to their makers (for example C-DAC for ML-TT/FML ISFOC fonts) and usually have `license: null`, meaning the terms are unknown: tell the user who owns the font (`owner`, `copyright`) and that they should check before commercial use. When `paid` is true the maker sells the font: tell the user to buy a licence from `owner` before using it, and suggest a free Unicode font if they can't.

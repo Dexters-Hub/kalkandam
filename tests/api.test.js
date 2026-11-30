@@ -121,3 +121,11 @@ test('a browser opening /mcp falls through to the page, mcp clients still get 40
   assert.equal((await call('/mcp', { headers: { Accept: 'text/html, text/event-stream' } })).status, 405);
   assert.equal((await call('/mcp')).status, 405);
 });
+
+test('fonts their makers sell are flagged as paid, others are not', async () => {
+  const { font: kv } = await (await call('/api/fonts/Ayisha')).json();
+  assert.equal(kv.paid, true);
+  assert.equal(kv.owner, 'Veerankutty');
+  const { font: free } = await (await call('/api/fonts/Manjari')).json();
+  assert.equal(free.paid, false);
+});
