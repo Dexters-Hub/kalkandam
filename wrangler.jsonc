@@ -6,7 +6,9 @@
     "directory": "./",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Browser navigations would otherwise get the 404 page without reaching the Worker.
+    "run_worker_first": ["/api/*", "/css", "/mcp"]
   },
   "durable_objects": {
     "bindings": [{ "name": "STATS", "class_name": "Stats" }]

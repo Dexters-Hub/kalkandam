@@ -328,6 +328,12 @@ async function readParams(request, url) {
   return out;
 }
 
+// A browser opening the MCP URL asks for HTML; MCP clients ask for JSON or an event stream.
+export const wantsPage = (request) => {
+  const accept = request.headers.get('Accept') || '';
+  return (request.method === 'GET' || request.method === 'HEAD') && accept.includes('text/html') && !accept.includes('text/event-stream');
+};
+
 const truthy = (v) => v === true || v === 1 || /^(1|true|yes)$/i.test(String(v ?? ''));
 const isApiPath = (path) => path === '/mcp' || path === '/css' || path === '/api/convert' || path === '/api/fonts' || path.startsWith('/api/fonts/');
 
@@ -337,7 +343,7 @@ export async function api(request, url, fonts) {
   if (!isApiPath(path)) return null;
   if (request.method === 'OPTIONS') return empty(204);
   const origin = /(^|\.)kalkandam\.in$/.test(url.hostname) ? 'https://kalkandam.in' : url.origin;
-  if (path === '/mcp') return mcp(request, fonts, origin);
+  if (path === '/mcp') return wantsPage(request) ? null : mcp(request, fonts, origin);
   if (!['GET', 'HEAD', 'POST'].includes(request.method)) return empty(405, { Allow: 'GET, HEAD, POST' });
 
   let p;
