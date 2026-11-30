@@ -50,7 +50,6 @@ function describe(font, origin) {
     css_url: `${origin}/css?font=${encodeURIComponent(font.id)}`,
     woff2_url: `${origin}/${encodePath(font.web)}`,
     ttf_url: RAW + encodePath(font.file),
-    page_url: `${origin}/?font=${encodeURIComponent(font.id)}`,
     license: font.license || null,
     owner: font.owner || font.foundry || font.designer || null,
     copyright: font.copyright || null,

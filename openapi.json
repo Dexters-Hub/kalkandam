@@ -98,7 +98,6 @@
           "css_url": { "type": "string" },
           "woff2_url": { "type": "string" },
           "ttf_url": { "type": "string" },
-          "page_url": { "type": "string" },
           "license": { "type": ["string", "null"] },
           "owner": { "type": ["string", "null"] },
           "copyright": { "type": ["string", "null"] }

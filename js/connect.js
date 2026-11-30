@@ -1,39 +1,53 @@
 import * as motion from './motion.js?v=18';
-import { initThemeToggle, trackVisit } from './common.js?v=18';
+import { initThemeToggle, initStars, trackVisit } from './common.js?v=18';
 import { fromManglish, toLegacy } from './malayalam.js?v=18';
 
 initThemeToggle(motion);
+initStars(motion);
 trackVisit();
 
 const $ = (id) => document.getElementById(id);
 const say = (message) => motion.toast($('toast'), message);
+const pick = (list, not) => {
+  const options = list.length > 1 ? list.filter((x) => x !== not) : list;
+  return options[Math.floor(Math.random() * options.length)];
+};
 const LLMS = 'Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it.';
+// Shown first, so the opening shuffle is always a display face.
+const OPENERS = ['unicode-karumbi-regular', 'unicode-chilanka-regular', 'unicode-nupuram-display', 'unicode-baloochettan2-wght', 'unicode-manjari-bold', 'unicode-gayathri-bold', 'fml-fmlkr0nps'];
 
-const FONTS = [
-  { id: 'unicode-karumbi-regular', name: 'Karumbi' },
-  { id: 'unicode-chilanka-regular', name: 'Chilanka' },
-  { id: 'unicode-nupuram-display', name: 'Nupuram Display' },
-  { id: 'unicode-manjari-regular', name: 'Manjari' },
-  { id: 'unicode-gayathri-regular', name: 'Gayathri' },
-  { id: 'unicode-baloochettan2-wght', name: 'Baloo Chettan 2' },
-  { id: 'fml-fmlkr0nps', name: 'FML Karthika', legacy: 'fml' },
-  { id: 'unicode-anekmalayalam-wdth-wght', name: 'Anek Malayalam' },
-];
-// Each format's real pixel size drives the preview frame's shape and goes into the prompt.
+// Each format's real pixel size drives the frame's shape and goes into the prompt.
 const KINDS = [
-  { name: 'poster', label: 'Poster', size: 'A4, 2480 × 3508 px', w: 2480, h: 3508, icon: '<path d="M6 2.5h12v19H6z"/><path d="M9 15h6M9 18h4"/>' },
-  { name: 'Instagram post', label: 'Instagram', size: '1080 × 1350 px', w: 1080, h: 1350, icon: '<rect x="4.5" y="2.5" width="15" height="19" rx="4"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.25" cy="6.5" r=".9" fill="currentColor" stroke="none"/>' },
-  { name: 'reel cover', label: 'Reel', size: '1080 × 1920 px', w: 1080, h: 1920, icon: '<rect x="6.5" y="1.5" width="11" height="21" rx="2.5"/><path d="M10.5 9v6l4.5-3z" fill="currentColor" stroke="none"/>' },
-  { name: 'WhatsApp status', label: 'Status', size: '1080 × 1920 px', w: 1080, h: 1920, icon: '<circle cx="12" cy="12" r="9.5" stroke-dasharray="12.5 2.4"/><circle cx="12" cy="12" r="5.5"/>' },
-  { name: 'YouTube thumbnail', label: 'Thumbnail', size: '1280 × 720 px', w: 1280, h: 720, icon: '<rect x="1.5" y="5.5" width="21" height="13" rx="2.5"/><path d="M10 9v6l5-3z" fill="currentColor" stroke="none"/>' },
-  { name: 'invitation card', label: 'Invitation', size: '5 × 7 in, 1500 × 2100 px', w: 1500, h: 2100, icon: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6.5l9 6.5 9-6.5"/>' },
+  { id: 'poster', name: 'poster', label: 'Poster', size: 'A4, 2480 × 3508 px', w: 2480, h: 3508, icon: '<path d="M6 2.5h12v19H6z"/><path d="M9 15h6M9 18h4"/>' },
+  { id: 'instagram', name: 'Instagram post', label: 'Instagram', size: '1080 × 1350 px', w: 1080, h: 1350, icon: '<rect x="4.5" y="2.5" width="15" height="19" rx="4"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.25" cy="6.5" r=".9" fill="currentColor" stroke="none"/>' },
+  { id: 'reel', name: 'reel cover', label: 'Reel', size: '1080 × 1920 px', w: 1080, h: 1920, icon: '<rect x="6.5" y="1.5" width="11" height="21" rx="2.5"/><path d="M10.5 9v6l4.5-3z" fill="currentColor" stroke="none"/>' },
+  { id: 'status', name: 'WhatsApp status', label: 'Status', size: '1080 × 1920 px', w: 1080, h: 1920, icon: '<circle cx="12" cy="12" r="9.5" stroke-dasharray="12.5 2.4"/><circle cx="12" cy="12" r="5.5"/>' },
+  { id: 'thumbnail', name: 'YouTube thumbnail', label: 'Thumbnail', size: '1280 × 720 px', w: 1280, h: 720, icon: '<rect x="1.5" y="5.5" width="21" height="13" rx="2.5"/><path d="M10 9v6l5-3z" fill="currentColor" stroke="none"/>' },
+  { id: 'invite', name: 'invitation card', label: 'Invitation', size: '5 × 7 in, 1500 × 2100 px', w: 1500, h: 2100, icon: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6.5l9 6.5 9-6.5"/>' },
 ];
-const state = { font: FONTS[0], kind: KINDS[0], text: 'ഓണാശംസകൾ', edited: false };
+
+const PALETTES = [
+  { name: 'kasavu cream and gold', bg: '#f6efd9', ink: '#5a1e16', accent: '#c9a227' },
+  { name: 'Onam yellow and leaf green', bg: '#ffd23f', ink: '#1f4d2b', accent: '#e4572e' },
+  { name: 'monsoon teal and orange', bg: '#0f4c5c', ink: '#f6f1e7', accent: '#e36414' },
+  { name: 'Christmas red and pine', bg: '#b3122e', ink: '#fff7ea', accent: '#1e5631' },
+  { name: 'midnight and marigold', bg: '#14213d', ink: '#f5f5f5', accent: '#fca311' },
+  { name: 'lotus pink and plum', bg: '#f7d6e0', ink: '#3a1c32', accent: '#e0457b' },
+  { name: 'temple maroon and brass', bg: '#5c0a14', ink: '#f8e9c8', accent: '#d4a017' },
+  { name: 'coconut and coffee', bg: '#ede0d4', ink: '#3e2723', accent: '#7f5539' },
+];
+
+const state = { kind: KINDS[0], palette: pick(PALETTES), font: null, text: 'ഓണാശംസകൾ', edited: false };
+
+const displayName = (f) => (f.encoding === 'unicode' ? f.family : `${f.collection} ${f.family}`);
+const fontsReady = fetch('/data/fonts.json')
+  .then((r) => r.json())
+  .then((all) => all.filter((f) => f.web && !f.italic).map((f) => ({ ...f, display: displayName(f), face: `kx-${f.id}` })));
 
 const loaded = new Map();
 function loadFont(font) {
   if (!loaded.has(font.id)) {
-    const face = new FontFace(font.name, `url(/fonts/web/${font.id}.woff2) format('woff2')`, { display: 'swap' });
+    const face = new FontFace(font.face, `url(/${font.web}) format('woff2')`, { display: 'swap' });
     loaded.set(font.id, face.load().then((f) => { document.fonts.add(f); return f; }).catch(() => null));
   }
   return loaded.get(font.id);
@@ -45,13 +59,9 @@ function chips(container, items, label, current, onPick, icon) {
   for (const item of items) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = icon ? 'cx-chip cx-kind' : 'cx-chip';
-    if (icon) {
-      button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${icon(item)}</svg>`;
-      button.append(Object.assign(document.createElement('span'), { textContent: label(item) }));
-    } else {
-      button.textContent = label(item);
-    }
+    button.className = 'cx-chip cx-kind';
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${icon(item)}</svg>`;
+    button.append(Object.assign(document.createElement('span'), { textContent: label(item) }));
     button.setAttribute('aria-pressed', String(item === current));
     button.addEventListener('click', () => {
       for (const b of el.querySelectorAll('.cx-chip')) b.setAttribute('aria-pressed', String(b === button));
@@ -60,7 +70,7 @@ function chips(container, items, label, current, onPick, icon) {
     });
     el.append(button);
   }
-  // Fade the right edge only while more chips are hidden off to the side.
+  // Fade the right edge only while more options are hidden off to the side.
   const updateEdge = () => {
     el.classList.toggle('is-scrollable', el.scrollWidth > el.clientWidth + 1);
     el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 1);
@@ -72,72 +82,128 @@ function chips(container, items, label, current, onPick, icon) {
 }
 
 const toUnicode = (raw) => (/[\u0D00-\u0D7F]/.test(raw) || !/[A-Za-z]/.test(raw) ? raw : fromManglish(raw));
+
 function buildPrompt() {
-  const { kind, font, text } = state;
+  const { kind, font, text, palette } = state;
   const thing = `${/^[aeiou]/i.test(kind.name) ? 'an' : 'a'} ${kind.name} (${kind.size})`;
-  return text
-    ? `${LLMS}\n\nMake ${thing} with the Malayalam text “${text}” in the ${font.name} font from Kalkandam.`
-    : `${LLMS}\n\nMake ${thing} in Malayalam using the ${font.name} font from Kalkandam.`;
+  const what = text ? `with the Malayalam text “${text}”` : 'in Malayalam';
+  return `${LLMS}\n\nMake ${thing} ${what} in the ${font ? font.display : 'Karumbi'} font from Kalkandam, using a ${palette.name} colour palette.`;
 }
 
-// Largest size at which the text fits the frame without breaking inside a word.
-function fitText() {
-  const frame = $('cx-frame');
-  const text = $('cx-preview');
-  if (text.classList.contains('is-empty')) { text.style.fontSize = ''; return; }
-  const room = { width: frame.clientWidth * 0.86, height: frame.clientHeight * 0.86 };
-  let size = Math.min(room.height * 0.45, 120);
-  text.style.fontSize = `${size}px`;
-  while (size > 14 && (text.scrollWidth > room.width || text.scrollHeight > room.height)) {
-    size *= 0.92;
-    text.style.fontSize = `${size}px`;
+// Display fonts like Karumbi draw well past their advance widths, which layout can't see.
+// So lines are broken and sized from the canvas ink box, and each line is centred by its ink.
+const ink = document.createElement('canvas').getContext('2d');
+const LINE_HEIGHT = 1.3;
+function measure(line) {
+  const m = ink.measureText(line);
+  return { width: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, shift: (m.width - m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 2 };
+}
+function breakLines(words, maxWidth) {
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && measure(next).width > maxWidth) { lines.push(line); line = word; } else { line = next; }
   }
+  if (line) lines.push(line);
+  return lines;
+}
+function layoutText() {
+  const frame = $('cx-frame');
+  const el = $('cx-preview');
+  const { font, text } = state;
+  if (!text || !font) {
+    el.classList.toggle('is-empty', !text);
+    el.textContent = text ? '' : 'Type your text below';
+    el.style.fontSize = '';
+    return;
+  }
+  el.classList.remove('is-empty');
+  const value = font.encoding === 'unicode' ? text : toLegacy(text, font.encoding, { forDisplay: true });
+  const words = value.split(/\s+/).filter(Boolean);
+  const room = { width: frame.clientWidth * 0.74, height: frame.clientHeight * 0.6 };
+  let size = Math.min(room.height * 0.5, 140);
+  let lines = [];
+  for (; size > 10; size *= 0.92) {
+    ink.font = `${size}px "${font.face}"`;
+    lines = breakLines(words, room.width);
+    if (lines.length * size * LINE_HEIGHT <= room.height && lines.every((l) => measure(l).width <= room.width)) break;
+  }
+  el.style.fontFamily = `"${font.face}", sans-serif`;
+  el.style.fontSize = `${size}px`;
+  el.replaceChildren(...lines.map((line) => {
+    const span = Object.assign(document.createElement('span'), { textContent: line });
+    span.style.transform = `translateX(${measure(line).shift}px)`;
+    return span;
+  }));
 }
 
 // Fit the frame to the chosen format inside the stage, morphing between shapes.
 function sizeFrame({ animate = false } = {}) {
   const frame = $('cx-frame');
   const room = frame.parentElement.clientWidth - 32;
-  const maxHeight = window.innerWidth < 600 ? 260 : 320;
+  const maxHeight = window.innerWidth < 600 ? 300 : 380;
   const ratio = state.kind.w / state.kind.h;
   const height = Math.round(Math.min(maxHeight, room / ratio));
   const size = { width: Math.round(height * ratio), height };
+  frame.dataset.kind = state.kind.id;
   if (animate && motion.enabled) {
-    window.gsap.to(frame, { ...size, duration: 0.6, ease: 'expo.out', onUpdate: fitText });
+    window.gsap.to(frame, { ...size, duration: 0.6, ease: 'expo.out', onUpdate: layoutText });
   } else {
     Object.assign(frame.style, { width: `${size.width}px`, height: `${size.height}px` });
-    fitText();
+    layoutText();
   }
 }
 
-function render({ animate = false } = {}) {
-  const preview = $('cx-preview');
-  if (animate) {
-    motion.crossfade(preview, () => render());
-    return;
-  }
-  const empty = !state.text;
-  preview.classList.toggle('is-empty', empty);
-  preview.textContent = empty ? 'Type your text above' : (state.font.legacy ? toLegacy(state.text, state.font.legacy, { forDisplay: true }) : state.text);
-  preview.style.fontFamily = empty ? '' : `'${state.font.name}', sans-serif`;
-  fitText();
-  const fontNote = state.font.legacy ? `${state.font.name}, converted to ${state.font.legacy.toUpperCase()}` : state.font.name;
-  $('cx-preview-font').textContent = `${fontNote} · ${state.kind.label}, ${state.kind.size}`;
-  loadFont(state.font);
+function applyPalette() {
+  const frame = $('cx-frame');
+  for (const key of ['bg', 'ink', 'accent']) frame.style.setProperty(`--t-${key}`, state.palette[key]);
+}
 
+function render() {
+  layoutText();
+  const { font, kind, palette } = state;
+  if (font) {
+    const converted = font.encoding === 'unicode' ? '' : `, converted to ${font.encoding.toUpperCase()}`;
+    $('cx-preview-font').textContent = `${font.display}${converted} · ${kind.label} · ${palette.name}`;
+    $('code-css').textContent = `<link rel="stylesheet" href="https://kalkandam.in/css?family=${encodeURIComponent(font.display).replace(/%20/g, '+')}">`;
+  }
   if (!state.edited) $('cx-prompt').value = buildPrompt();
   const prompt = $('cx-prompt').value;
   $('open-chatgpt').href = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
   $('open-claude').href = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
-  $('code-css').textContent = `<link rel="stylesheet" href="https://kalkandam.in/css?family=${encodeURIComponent(state.font.name).replace(/%20/g, '+')}">`;
 }
 
-chips('cx-fonts', FONTS, (f) => f.name, state.font, (f) => { state.font = f; state.edited = false; loadFont(f).then(() => render({ animate: true })); });
-loadFont(state.font).then(fitText);
+async function shuffle({ first = false } = {}) {
+  const fonts = await fontsReady;
+  const next = first
+    ? pick(fonts.filter((f) => OPENERS.includes(f.id)))
+    : pick(fonts, state.font);
+  await loadFont(next);
+  const swap = () => {
+    state.font = next;
+    if (!first) state.palette = pick(PALETTES, state.palette);
+    state.edited = false;
+    applyPalette();
+    render();
+  };
+  if (first) swap();
+  else motion.crossfade($('cx-preview'), swap);
+}
+
 chips('cx-kinds', KINDS, (k) => k.label, state.kind, (k) => { state.kind = k; state.edited = false; sizeFrame({ animate: true }); render(); }, (k) => k.icon);
+applyPalette();
 sizeFrame();
+render();
+shuffle({ first: true });
+document.fonts.addEventListener('loadingdone', layoutText);
+new ResizeObserver(layoutText).observe($('cx-frame'));
 window.addEventListener('resize', () => sizeFrame());
 
+$('cx-shuffle').addEventListener('click', (e) => {
+  if (motion.enabled) window.gsap.fromTo(e.currentTarget.querySelector('svg'), { rotate: 0 }, { rotate: 360, duration: 0.6, ease: 'back.out(1.6)' });
+  shuffle();
+});
 $('cx-text').addEventListener('input', (e) => {
   state.text = toUnicode(e.target.value.trim()).slice(0, 200);
   state.edited = false;
