@@ -147,6 +147,7 @@ code { background: var(--sunk); padding: 1px 6px; border-radius: 6px; font-size:
   --ok-bg: #e3f2e8;
   --gold: #b98a2e;
   --snow: rgb(120 150 185 / .55);
+  --snow-cap: #e3eaf2;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-festive="christmas"]:not([data-theme="light"]) {
@@ -156,6 +157,7 @@ code { background: var(--sunk); padding: 1px 6px; border-radius: 6px; font-size:
     --ok-bg: #12291b;
     --gold: #e6bf6a;
     --snow: rgb(255 255 255 / .8);
+    --snow-cap: #c3ccd6;
   }
 }
 :root[data-festive="christmas"][data-theme="dark"] {
@@ -165,12 +167,22 @@ code { background: var(--sunk); padding: 1px 6px; border-radius: 6px; font-size:
   --ok-bg: #12291b;
   --gold: #e6bf6a;
   --snow: rgb(255 255 255 / .8);
+  --snow-cap: #c3ccd6;
 }
 :root[data-festive="christmas"] .brand { position: relative; }
 :root[data-festive="christmas"] .brand::before {
-  content: ""; position: absolute; left: -7px; top: -13px; width: 30px; height: 24px;
+  content: ""; position: absolute; left: 2px; top: -12px; width: 30px; height: 24px;
   background: url("../assets/santa-hat.svg?v=2") no-repeat center / contain;
-  transform: rotate(-18deg); pointer-events: none;
+  transform: rotate(-10deg); transform-origin: 40% 100%; pointer-events: none;
+}
+:root[data-festive="christmas"] .foot { position: relative; }
+:root[data-festive="christmas"] .foot::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -15px; height: 16px; pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 100% at 50% 100%, var(--snow-cap) 97%, transparent) 0 100% / 131px 15px repeat-x,
+    radial-gradient(ellipse 50% 100% at 50% 100%, var(--snow-cap) 97%, transparent) 41px 100% / 77px 9px repeat-x,
+    radial-gradient(ellipse 50% 100% at 50% 100%, var(--snow-cap) 97%, transparent) 19px 100% / 53px 6px repeat-x,
+    linear-gradient(var(--snow-cap), var(--snow-cap)) 0 100% / 100% 3px no-repeat;
 }
 .snow { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; pointer-events: none; }
 
