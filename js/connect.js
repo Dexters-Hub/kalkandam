@@ -38,7 +38,10 @@ const PALETTES = [
   { name: 'coconut and coffee', bg: '#ede0d4', ink: '#3e2723', accent: '#7f5539' },
 ];
 
-const state = { kind: KINDS[0], palette: pick(PALETTES), font: null, text: 'ഓണാശംസകൾ', edited: false };
+// Everyday words to start from; an empty box falls back to today's word.
+const WORDS = [['ഞാൻ', 'njaan'], ['ഭൂമി', 'bhoomi'], ['നമസ്കാരം', 'namaskaaram'], ['സ്നേഹം', 'snEham'], ['മലയാളം', 'malayaaLam'], ['കേരളം', 'kEraLam']];
+const [defaultWord, defaultManglish] = pick(WORDS);
+const state = { kind: KINDS[0], palette: pick(PALETTES), font: null, text: defaultWord, edited: false };
 
 const displayName = (f) => (f.encoding === 'unicode' ? f.family : `${f.collection} ${f.family}`);
 const fontsReady = fetch('/data/fonts.json')
@@ -219,8 +222,9 @@ $('cx-shuffle').addEventListener('click', (e) => {
   if (motion.enabled) window.gsap.fromTo(e.currentTarget.querySelector('svg'), { rotate: 0 }, { rotate: 360, duration: 0.6, ease: 'back.out(1.6)' });
   shuffle();
 });
+$('cx-text').placeholder = `${defaultWord} or ${defaultManglish}…`;
 $('cx-text').addEventListener('input', (e) => {
-  state.text = toUnicode(e.target.value.trim()).slice(0, 200);
+  state.text = toUnicode(e.target.value.trim()).slice(0, 200) || defaultWord;
   state.edited = false;
   render();
 });
