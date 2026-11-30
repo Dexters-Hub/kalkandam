@@ -1,4 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
+import { api } from './api.js';
+import FONTS from '../data/fonts.json';
 
 const EVENTS = new Set(['visit', 'download', 'image', 'share', 'convert']);
 const LIMIT_PER_MINUTE = 30;
@@ -154,6 +156,8 @@ export default {
       url.hostname = 'kalkandam.in';
       return Response.redirect(url.toString(), 301);
     }
+    const apiResponse = await api(request, url, async () => FONTS);
+    if (apiResponse) return apiResponse;
     const stats = env.STATS.get(env.STATS.idFromName('global'));
 
     if (url.pathname === '/api/hit') {

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Connect your AI · Kalkandam</title>
+  <meta name="description" content="Use Kalkandam's 700+ Malayalam fonts and converters from Claude, ChatGPT, Gemini, Cursor, VS Code or any tool: one prompt, one connector, or one line of CSS.">
+  <meta name="author" content="Dexters-Hub (Alwin John)">
+  <link rel="canonical" href="https://kalkandam.in/connect">
+  <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kalkandam">
+  <meta property="og:url" content="https://kalkandam.in/connect">
+  <meta property="og:title" content="Use Malayalam fonts in any AI tool">
+  <meta property="og:description" content="Tell Claude, ChatGPT or Gemini to use Kalkandam and get real Malayalam fonts in your posters, reels and pages.">
+  <meta property="og:image" content="https://kalkandam.in/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions for AI tools">
+  <script src="./js/theme.js?v=18"></script>
+  <link rel="stylesheet" href="./css/app.css?v=19">
+  <link rel="stylesheet" href="/css?family=Anek+Malayalam">
+  <script defer src="./vendor/gsap/gsap.min.js"></script>
+  <script type="module" src="./js/connect.js?v=19"></script>
+</head>
+<body class="about-page">
+  <a class="skip" href="#start">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="/#fonts" aria-label="Kalkandam, home">
+      <img class="brand-mark" src="./assets/icon.svg" width="32" height="32" alt="">
+      <span class="brand-en">Kalkandam</span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="/#fonts" data-tab="fonts">Fonts</a>
+      <a href="/#convert" data-tab="convert">Convert</a>
+      <a href="/#try" data-tab="try">Try your font</a>
+    </nav>
+    <div class="top-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="view about connect">
+    <section class="about-hero" id="start">
+      <p class="eyebrow"><a href="/">Kalkandam</a> · Connect</p>
+      <h1>Malayalam fonts in any AI tool <span lang="ml" class="connect-ml">ഏത് AI-യിലും മലയാളം</span></h1>
+      <p class="about-lede">Claude, ChatGPT and Gemini can write Malayalam, but they reach for the same one or two fonts and break legacy ML / FML text. Point them at Kalkandam and they get all 700+ fonts, the ML / FML / Manglish converters, and ready-to-use CSS and font files for posters, reels, thumbnails and pages.</p>
+      <p class="about-by">Free, no sign-up, no API key.</p>
+    </section>
+
+    <section class="about-section" aria-labelledby="prompt-h">
+      <h2 id="prompt-h">1. The easy way: just say it</h2>
+      <p class="lt-intro">Paste this at the start of any chat. Works in ChatGPT, Gemini, Claude, Copilot, Perplexity, Grok and anything else that can open a link. Save it in a Gem, a Custom GPT, a Claude Project or your custom instructions so you never have to paste it again.</p>
+      <div class="snippet">
+        <pre id="prompt-text">Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it.</pre>
+        <button class="btn copy" type="button" data-copy="prompt-text">Copy</button>
+      </div>
+    </section>
+
+    <section class="about-section" aria-labelledby="apps-h">
+      <h2 id="apps-h">2. Connect it once (MCP)</h2>
+      <p class="lt-intro">Apps that support MCP connectors get Kalkandam as built-in tools: search fonts, use a font, convert text. Server URL:</p>
+      <div class="snippet">
+        <pre id="mcp-url">https://kalkandam.in/mcp</pre>
+        <button class="btn copy" type="button" data-copy="mcp-url">Copy</button>
+      </div>
+
+      <div class="connect-grid">
+        <article class="connect-card">
+          <h3>Claude</h3>
+          <p>claude.ai, desktop and mobile. <b>Settings → Connectors → Add custom connector</b>. Name it Kalkandam, paste the URL above, leave auth empty.</p>
+        </article>
+        <article class="connect-card">
+          <h3>Claude Code</h3>
+          <div class="snippet small">
+            <pre id="cc-cmd">claude mcp add --transport http kalkandam https://kalkandam.in/mcp</pre>
+            <button class="btn copy" type="button" data-copy="cc-cmd">Copy</button>
+          </div>
+        </article>
+        <article class="connect-card">
+          <h3>ChatGPT</h3>
+          <p><b>Settings → Apps &amp; Connectors</b>, turn on Developer mode under Advanced, then create a connector with the URL above and no authentication.</p>
+          <p>Building a Custom GPT instead? <b>Actions → Import from URL</b>: <code>https://kalkandam.in/openapi.json</code></p>
+        </article>
+        <article class="connect-card">
+          <h3>Gemini</h3>
+          <p>Gemini app: create a <b>Gem</b> and paste the prompt from step 1 into its instructions.</p>
+          <p>Gemini CLI: add to <code>~/.gemini/settings.json</code></p>
+          <div class="snippet small">
+            <pre id="gemini-cfg">{ "mcpServers": { "kalkandam": { "httpUrl": "https://kalkandam.in/mcp" } } }</pre>
+            <button class="btn copy" type="button" data-copy="gemini-cfg">Copy</button>
+          </div>
+        </article>
+        <article class="connect-card">
+          <h3>Cursor</h3>
+          <p><a class="btn primary" href="cursor://anysphere.cursor-deeplink/mcp/install?name=kalkandam&amp;config=eyJ1cmwiOiJodHRwczovL2thbGthbmRhbS5pbi9tY3AifQ==">Add to Cursor</a></p>
+        </article>
+        <article class="connect-card">
+          <h3>VS Code</h3>
+          <p><a class="btn primary" href="vscode:mcp/install?%7B%22name%22%3A%22kalkandam%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fkalkandam.in%2Fmcp%22%7D">Add to VS Code</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about-section" aria-labelledby="code-h">
+      <h2 id="code-h">3. In code, one line</h2>
+      <p class="lt-intro">For HTML posters, slides, Remotion reels or any web page. Works like Google Fonts:</p>
+      <div class="snippet">
+        <pre id="css-link">&lt;link rel="stylesheet" href="https://kalkandam.in/css?family=Anek+Malayalam"&gt;</pre>
+        <button class="btn copy" type="button" data-copy="css-link">Copy</button>
+      </div>
+      <p class="connect-demo" lang="ml">കൊയ്ത്തുത്സവം</p>
+      <p class="lt-intro">Every font also has a WOFF2 and a TTF link for Pillow, ffmpeg, After Effects, Figma or Canva. Legacy ML / FML fonts need converted text; the API does it for you:</p>
+      <ul class="connect-list">
+        <li><a href="/api/fonts">/api/fonts</a>: search fonts (<code>?q=karthika&amp;encoding=fml</code>)</li>
+        <li><a href="/api/fonts/Manjari?text=%E0%B4%93%E0%B4%A3%E0%B4%82">/api/fonts/Manjari?text=ഓണം</a>: CSS, files, licence and ready text for one font</li>
+        <li><a href="/api/convert?to=fml&amp;display=1&amp;text=%E0%B4%95%E0%B5%87%E0%B4%B0%E0%B4%B3%E0%B4%82">/api/convert?to=fml&amp;text=കേരളം</a>: Unicode, ML, FML, ML-KV and Manglish</li>
+        <li><a href="/llms.txt">llms.txt</a> and <a href="/openapi.json">openapi.json</a>: full reference</li>
+      </ul>
+    </section>
+
+    <section class="about-section" aria-labelledby="lic-h">
+      <h2 id="lic-h">Licences</h2>
+      <p class="lt-intro">Fonts belong to their designers. Each result carries its licence and owner, and connected AI tools are told to show them to you. Check before commercial use; see <a href="/about">About</a> for the classic DTP fonts.</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="foot">
+    <div class="foot-main">
+      <div class="foot-credit">
+        <p class="made">Built by <a href="https://github.com/Dexters-Hub" target="_blank" rel="noopener">Dexters-Hub</a> <span class="aka">(aka <a href="https://www.alwinjohn.com/" target="_blank" rel="noopener">Alwin John</a>)</span></p>
+        <p class="foot-links">
+          <a href="/letters">Malayalam alphabet</a>
+          <a href="/about">About</a>
+          <a href="/connect">Use with AI</a>
+          <a href="https://github.com/Dexters-Hub/kalkandam" target="_blank" rel="noopener">Source on GitHub</a>
+        </p>
+      </div>
+    </div>
+    <p class="fine">© 2024-2026 Kalkandam. Code under the MIT licence. Fonts belong to their designers; check each font's licence before commercial use.</p>
+  </footer>
+</body>
+</html>

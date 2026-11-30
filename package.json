@@ -31,5 +31,8 @@
   },
   "dependencies": {
     "gsap": "3.15.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
   }
 }
