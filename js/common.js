@@ -1,3 +1,5 @@
+import { initFestive } from './festive.js';
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -37,6 +39,7 @@ export function initThemeToggle(motion) {
   });
   system.addEventListener('change', sync);
   sync();
+  initFestive(motion);
 }
 
 const STAR_TTL = 5 * 60 * 1000;

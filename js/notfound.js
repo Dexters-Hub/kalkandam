@@ -1,5 +1,5 @@
 import * as motion from '/js/motion.js?v=18';
-import { initThemeToggle, initStars, initFacts } from '/js/common.js?v=18';
+import { initThemeToggle, initStars, initFacts } from '/js/common.js?v=19';
 import { FACTS } from '/js/facts.js?v=18';
 
 const WITH_DIGITS = [
