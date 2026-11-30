@@ -339,6 +339,7 @@ code { background: var(--sunk); padding: 1px 6px; border-radius: 6px; font-size:
 .chips.small button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .count { color: var(--muted); font-size: .82rem; margin: 6px 2px 14px; }
 
+.card.unrevealed { opacity: 0; }
 .grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
 @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1020px) { .grid { grid-template-columns: repeat(3, 1fr); } }

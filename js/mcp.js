@@ -1,5 +1,5 @@
-import * as motion from '/js/motion.js?v=40';
-import { initThemeToggle, initStars } from '/js/common.js?v=46';
+import * as motion from '/js/motion.js?v=50';
+import { initThemeToggle, initStars } from '/js/common.js?v=50';
 
 const $ = (id) => document.getElementById(id);
 const toast = $('toast');

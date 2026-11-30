@@ -1,4 +1,4 @@
-import { initFestive } from './festive.js';
+import { initFestive } from './festive.js?v=2';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -66,7 +66,7 @@ export function initToTop(motion) {
     document.querySelector('.brand')?.focus({ preventScroll: true });
   });
   window.addEventListener('scroll', update, { passive: true });
-  update();
+  requestAnimationFrame(update);
 }
 
 const STAR_TTL = 5 * 60 * 1000;

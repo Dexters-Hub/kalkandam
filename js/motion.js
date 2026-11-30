@@ -69,12 +69,16 @@ export function heroCycler({ el, label, pick, render, interval = 2400 }) {
 
 export function revealCards(cards) {
   if (!enabled) return;
-  gsap.set(cards, { opacity: 0, y: 28 });
+  // A class hides cards without GSAP reading 232 computed transforms up front.
+  for (const card of cards) card.classList.add('unrevealed');
   const io = new IntersectionObserver((entries) => {
     const batch = entries.filter((e) => e.isIntersecting).map((e) => e.target);
     if (!batch.length) return;
-    for (const el of batch) io.unobserve(el);
-    gsap.to(batch, { opacity: 1, y: 0, stagger: 0.06, duration: 0.7, overwrite: true });
+    for (const el of batch) {
+      io.unobserve(el);
+      el.classList.remove('unrevealed');
+    }
+    gsap.fromTo(batch, { opacity: 0, y: 28 }, { opacity: 1, y: 0, stagger: 0.06, duration: 0.7, overwrite: true });
   }, { rootMargin: '0px 0px -30px 0px' });
   for (const card of cards) io.observe(card);
 }
