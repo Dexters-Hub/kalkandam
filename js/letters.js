@@ -1,6 +1,6 @@
 import { toManglish } from './malayalam.js?v=18';
 import * as motion from './motion.js?v=40';
-import { store, initThemeToggle, initStars, trackVisit, initSiteStats, initFacts } from './common.js?v=40';
+import { store, initThemeToggle, initToTop, initStars, trackVisit, initSiteStats, initFacts } from './common.js?v=46';
 import { FACTS } from './facts.js?v=18';
 import { VOWELS, CONSONANT_GROUPS, CHILLUS, SIGNS, CONJUNCTS, DIGITS } from './letters-data.js?v=18';
 
@@ -156,6 +156,7 @@ initFontPicker().catch((err) => console.error(err));
 safely(() => motion.revealCards([...document.querySelectorAll('.lt-section')]));
 safely(motion.pressFeedback);
 safely(() => initThemeToggle(motion));
+safely(() => initToTop(motion));
 safely(() => initStars(motion));
 safely(() => initFacts(FACTS, motion));
 safely(trackVisit);

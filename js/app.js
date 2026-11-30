@@ -1,6 +1,6 @@
 import { toLegacy, fromLegacy, toManglish, fromManglish } from './malayalam.js?v=18';
 import * as motion from './motion.js?v=40';
-import { store, REPO, designerNames, personSlug, loadFontInfo, initThemeToggle, initStars, track, trackVisit, initSiteStats, initFacts } from './common.js?v=40';
+import { store, REPO, designerNames, personSlug, loadFontInfo, initThemeToggle, initToTop, initStars, track, trackVisit, initSiteStats, initFacts } from './common.js?v=46';
 import { FACTS } from './facts.js?v=18';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -1137,12 +1137,18 @@ async function main() {
   safely(() => { setTabIndicator = motion.indicator($('.tabs'), 'tab-ind'); });
   window.addEventListener('hashchange', route);
   route();
+  $('.brand').addEventListener('click', (e) => {
+    if (currentView !== 'fonts') return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: motion.enabled ? 'smooth' : 'auto' });
+  });
 
   safely(motion.intro);
   safely(() => motion.revealCards($$('#grid .card')));
   safely(motion.pressFeedback);
   safely(() => initStars(motion));
   safely(() => initThemeToggle(motion));
+  safely(() => initToTop(motion));
   safely(() => initFacts(FACTS, motion));
   safely(trackVisit);
   initSiteStats(motion).catch(() => {});
