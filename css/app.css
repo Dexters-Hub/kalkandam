@@ -122,13 +122,12 @@ code { background: var(--sunk); padding: 1px 6px; border-radius: 6px; font-size:
   transition: border-color .2s, background .2s;
 }
 .star:hover { border-color: var(--line-strong); }
-.top-center { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.top-center { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .ai-link {
   color: var(--muted); text-decoration: none; font-size: .75rem; white-space: nowrap;
   text-underline-offset: 4px; transition: color .2s; touch-action: manipulation;
 }
 .ai-link:hover, .ai-link[aria-current="page"] { color: var(--text); }
-.ai-link:hover { text-decoration: underline; }
 .ai-arrow { display: inline-block; margin-left: .3em; transition: transform .2s; }
 .ai-link:hover .ai-arrow { transform: translateX(2px); }
 @media (prefers-reduced-motion: reduce) { .ai-arrow { transition: none; } }
