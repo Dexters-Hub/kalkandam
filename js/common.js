@@ -42,6 +42,33 @@ export function initThemeToggle(motion) {
   initFestive(motion);
 }
 
+export function initToTop(motion) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'to-top';
+  button.hidden = true;
+  button.setAttribute('aria-label', 'Back to top');
+  button.title = 'Back to top';
+  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  document.body.append(button);
+  let shown = false;
+  const update = () => {
+    const show = window.scrollY > window.innerHeight * 1.5;
+    if (show === shown) return;
+    shown = show;
+    if (!show) { button.classList.remove('on'); return; }
+    button.hidden = false;
+    requestAnimationFrame(() => button.classList.add('on'));
+  };
+  button.addEventListener('transitionend', () => { if (!shown) button.hidden = true; });
+  button.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: motion.enabled ? 'smooth' : 'auto' });
+    document.querySelector('.brand')?.focus({ preventScroll: true });
+  });
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+}
+
 const STAR_TTL = 5 * 60 * 1000;
 
 async function fetchStars() {

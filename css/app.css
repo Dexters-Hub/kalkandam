@@ -466,6 +466,24 @@ dialog#sheet::backdrop { background: rgb(10 10 10 / .38); }
 .toast.show { opacity: 1; }
 @media (min-width: 760px) { .toast { bottom: 28px; } }
 
+.to-top {
+  position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 40;
+  display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow); cursor: pointer;
+  opacity: 0; translate: 0 12px; pointer-events: none;
+  transition: opacity .2s, translate .2s var(--ease), border-color .2s;
+}
+.to-top[hidden] { display: none; }
+.to-top.on { opacity: 1; translate: 0 0; pointer-events: auto; }
+.to-top:hover { border-color: var(--line-strong); }
+.to-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.to-top svg { width: 18px; height: 18px; }
+@media (max-width: 759px) {
+  body:has(.bottom-nav) .to-top { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); right: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .to-top { transition-duration: .01s; } }
+
 .foot { width: 100%; max-width: 1200px; margin: 40px auto 0; padding: 22px var(--pad) 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 .foot-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 24px; }
 .foot-credit { display: grid; gap: 6px; }

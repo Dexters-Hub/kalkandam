@@ -1,5 +1,5 @@
 import * as motion from './motion.js?v=40';
-import { initThemeToggle, initStars, initFacts, initSiteStats, trackVisit, designerNames, personSlug, loadFontInfo } from './common.js?v=40';
+import { initThemeToggle, initToTop, initStars, initFacts, initSiteStats, trackVisit, designerNames, personSlug, loadFontInfo } from './common.js?v=42';
 import { FACTS } from './facts.js?v=18';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -296,6 +296,7 @@ async function main() {
 main().catch((err) => console.error(err));
 safely(motion.pressFeedback);
 safely(() => initThemeToggle(motion));
+safely(() => initToTop(motion));
 safely(() => initStars(motion));
 safely(() => initFacts(FACTS, motion));
 safely(trackVisit);

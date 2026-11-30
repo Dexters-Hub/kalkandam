@@ -1,6 +1,6 @@
 import { toLegacy, fromLegacy, toManglish, fromManglish } from './malayalam.js?v=18';
 import * as motion from './motion.js?v=40';
-import { store, REPO, designerNames, personSlug, loadFontInfo, initThemeToggle, initStars, track, trackVisit, initSiteStats, initFacts } from './common.js?v=40';
+import { store, REPO, designerNames, personSlug, loadFontInfo, initThemeToggle, initToTop, initStars, track, trackVisit, initSiteStats, initFacts } from './common.js?v=42';
 import { FACTS } from './facts.js?v=18';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -1148,6 +1148,7 @@ async function main() {
   safely(motion.pressFeedback);
   safely(() => initStars(motion));
   safely(() => initThemeToggle(motion));
+  safely(() => initToTop(motion));
   safely(() => initFacts(FACTS, motion));
   safely(trackVisit);
   initSiteStats(motion).catch(() => {});
