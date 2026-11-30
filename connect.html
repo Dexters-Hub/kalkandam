@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Connect your AI · Kalkandam</title>
-  <meta name="description" content="Use Kalkandam's 700+ Malayalam fonts and converters from Claude, ChatGPT, Gemini, Cursor, VS Code or any tool: one prompt, one connector, or one line of CSS.">
+  <title>Use with AI · Kalkandam</title>
+  <meta name="description" content="Get real Malayalam fonts in ChatGPT, Gemini and Claude posters. Type your text, pick a font, and open a ready-made prompt in your AI.">
   <meta name="author" content="Dexters-Hub (Alwin John)">
   <link rel="canonical" href="https://kalkandam.in/connect">
   <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
@@ -12,8 +12,8 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kalkandam">
   <meta property="og:url" content="https://kalkandam.in/connect">
-  <meta property="og:title" content="Use Malayalam fonts in any AI tool">
-  <meta property="og:description" content="Tell Claude, ChatGPT or Gemini to use Kalkandam and get real Malayalam fonts in your posters, reels and pages.">
+  <meta property="og:title" content="Malayalam fonts for ChatGPT, Gemini and Claude">
+  <meta property="og:description" content="Type your text, pick from 700+ Malayalam fonts, and open a ready-made prompt in your AI.">
   <meta property="og:image" content="https://kalkandam.in/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
@@ -22,12 +22,11 @@
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions for AI tools">
   <script src="./js/theme.js?v=18"></script>
   <link rel="stylesheet" href="./css/app.css?v=19">
-  <link rel="stylesheet" href="/css?family=Anek+Malayalam">
   <script defer src="./vendor/gsap/gsap.min.js"></script>
   <script type="module" src="./js/connect.js?v=19"></script>
 </head>
-<body class="about-page">
-  <a class="skip" href="#start">Skip to content</a>
+<body class="connect-page">
+  <a class="skip" href="#make">Skip to content</a>
 
   <header class="top">
     <a class="brand" href="/#fonts" aria-label="Kalkandam, home">
@@ -47,89 +46,152 @@
     </div>
   </header>
 
-  <main class="view about connect">
-    <section class="about-hero" id="start">
-      <p class="eyebrow"><a href="/">Kalkandam</a> · Connect</p>
-      <h1>Malayalam fonts in any AI tool <span lang="ml" class="connect-ml">ഏത് AI-യിലും മലയാളം</span></h1>
-      <p class="about-lede">Claude, ChatGPT and Gemini can write Malayalam, but they reach for the same one or two fonts and break legacy ML / FML text. Point them at Kalkandam and they get all 700+ fonts, the ML / FML / Manglish converters, and ready-to-use CSS and font files for posters, reels, thumbnails and pages.</p>
-      <p class="about-by">Free, no sign-up, no API key.</p>
+  <main class="view connect">
+    <section class="cx-hero" aria-labelledby="cx-title">
+      <h1 id="cx-title">Malayalam fonts for your AI</h1>
+      <p class="cx-lede">ChatGPT and Gemini put almost every Malayalam poster in the same font. Pick one of 700 here, and your AI uses it.</p>
     </section>
 
-    <section class="about-section" aria-labelledby="prompt-h">
-      <h2 id="prompt-h">1. The easy way: just say it</h2>
-      <p class="lt-intro">Paste this at the start of any chat. Works in ChatGPT, Gemini, Claude, Copilot, Perplexity, Grok and anything else that can open a link. Save it in a Gem, a Custom GPT, a Claude Project or your custom instructions so you never have to paste it again.</p>
-      <div class="snippet">
-        <pre id="prompt-text">Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it.</pre>
-        <button class="btn copy" type="button" data-copy="prompt-text">Copy</button>
+    <section class="cx-make" id="make" aria-labelledby="cx-make-h">
+      <h2 id="cx-make-h" class="visually-hidden">Make your prompt</h2>
+
+      <label class="cx-label" for="cx-text">Your text</label>
+      <input class="cx-input" id="cx-text" type="text" value="ഓണാശംസകൾ" autocomplete="off" spellcheck="false" aria-describedby="cx-text-hint">
+      <p class="cx-hint" id="cx-text-hint">Type in Malayalam or Manglish (<i>onaashamsakaL</i>).</p>
+
+      <div class="cx-preview" aria-live="polite">
+        <p class="cx-preview-text" id="cx-preview" lang="ml">ഓണാശംസകൾ</p>
+        <p class="cx-preview-font" id="cx-preview-font">Karumbi</p>
       </div>
+
+      <fieldset class="cx-field">
+        <legend class="cx-label">Font</legend>
+        <div class="cx-chips" id="cx-fonts"></div>
+        <p class="cx-hint"><a href="/#fonts">See all 700 fonts</a> and copy any name into the prompt.</p>
+      </fieldset>
+
+      <fieldset class="cx-field">
+        <legend class="cx-label">You're making</legend>
+        <div class="cx-chips" id="cx-kinds"></div>
+      </fieldset>
+
+      <label class="cx-label" for="cx-prompt">Your prompt</label>
+      <textarea class="cx-input cx-prompt" id="cx-prompt" rows="5" spellcheck="false"></textarea>
+
+      <div class="cx-open">
+        <a class="btn primary cx-action" id="open-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">
+          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-chat"></use></svg><span>Open in ChatGPT</span>
+        </a>
+        <a class="btn primary cx-action" id="open-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">
+          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-gemini"></use></svg><span>Open in Gemini</span>
+        </a>
+        <a class="btn cx-action" id="open-claude" href="https://claude.ai/new" target="_blank" rel="noopener">
+          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-claude"></use></svg><span>Open in Claude</span>
+        </a>
+        <button class="btn cx-action" type="button" data-copy="cx-prompt">
+          <svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg#i-check"></use></svg><span>Copy prompt</span>
+        </button>
+      </div>
+      <p class="cx-hint">Gemini can't receive a prompt from a link, so we copy it for you. Paste it in when Gemini opens.</p>
     </section>
 
-    <section class="about-section" aria-labelledby="apps-h">
-      <h2 id="apps-h">2. Connect it once (MCP)</h2>
-      <p class="lt-intro">Apps that support MCP connectors get Kalkandam as built-in tools: search fonts, use a font, convert text. Server URL:</p>
-      <div class="snippet">
-        <pre id="mcp-url">https://kalkandam.in/mcp</pre>
-        <button class="btn copy" type="button" data-copy="mcp-url">Copy</button>
+    <section class="cx-setup" aria-labelledby="cx-setup-h">
+      <h2 id="cx-setup-h">Use it in every chat</h2>
+      <p class="cx-note">Set it up once and you can just ask for a Malayalam poster.</p>
+
+      <div class="cx-tabs" role="tablist" aria-label="Your AI app">
+        <button class="cx-tab" role="tab" type="button" id="tab-chatgpt" aria-controls="panel-chatgpt" aria-selected="true">
+          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-chat"></use></svg><span>ChatGPT</span>
+        </button>
+        <button class="cx-tab" role="tab" type="button" id="tab-gemini" aria-controls="panel-gemini" aria-selected="false" tabindex="-1">
+          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-gemini"></use></svg><span>Gemini</span>
+        </button>
+        <button class="cx-tab" role="tab" type="button" id="tab-claude" aria-controls="panel-claude" aria-selected="false" tabindex="-1">
+          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-claude"></use></svg><span>Claude</span>
+        </button>
+        <button class="cx-tab" role="tab" type="button" id="tab-dev" aria-controls="panel-dev" aria-selected="false" tabindex="-1">
+          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-code"></use></svg><span>Developers</span>
+        </button>
       </div>
 
-      <div class="connect-grid">
-        <article class="connect-card">
-          <h3>Claude</h3>
-          <p>claude.ai, desktop and mobile. <b>Settings → Connectors → Add custom connector</b>. Name it Kalkandam, paste the URL above, leave auth empty.</p>
-        </article>
-        <article class="connect-card">
-          <h3>Claude Code</h3>
-          <div class="snippet small">
-            <pre id="cc-cmd">claude mcp add --transport http kalkandam https://kalkandam.in/mcp</pre>
-            <button class="btn copy" type="button" data-copy="cc-cmd">Copy</button>
+      <div class="cx-panel" role="tabpanel" id="panel-chatgpt" aria-labelledby="tab-chatgpt" tabindex="0">
+        <ol class="cx-steps">
+          <li><p>In ChatGPT, open <b>Settings → Personalization → Custom instructions</b>.</p></li>
+          <li>
+            <p>Paste this into the box and save.</p>
+            <div class="cx-code"><pre id="code-chatgpt">Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it.</pre><button class="cx-copy-btn" type="button" data-copy="code-chatgpt" aria-label="Copy instructions"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg#i-check"></use></svg></button></div>
+          </li>
+        </ol>
+        <p class="cx-note">Works on every ChatGPT plan. Paid plans can also add Kalkandam as a connector; see Developers.</p>
+      </div>
+
+      <div class="cx-panel" role="tabpanel" id="panel-gemini" aria-labelledby="tab-gemini" tabindex="0">
+        <ol class="cx-steps">
+          <li>
+            <p>Create a Gem and name it Kalkandam.</p>
+            <a class="btn cx-action" href="https://gemini.google.com/gems/create" target="_blank" rel="noopener"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-gemini"></use></svg><span>Create a Gem</span></a>
+          </li>
+          <li>
+            <p>Paste this into its instructions and save.</p>
+            <div class="cx-code"><pre id="code-gemini">Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it.</pre><button class="cx-copy-btn" type="button" data-copy="code-gemini" aria-label="Copy instructions"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg#i-check"></use></svg></button></div>
+          </li>
+          <li><p>Chat with your Kalkandam Gem whenever you make something in Malayalam.</p></li>
+        </ol>
+      </div>
+
+      <div class="cx-panel" role="tabpanel" id="panel-claude" aria-labelledby="tab-claude" tabindex="0">
+        <ol class="cx-steps">
+          <li>
+            <p>Open <b>Settings → Connectors</b> and choose <b>Add custom connector</b>.</p>
+            <a class="btn cx-action" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-claude"></use></svg><span>Open Claude settings</span></a>
+          </li>
+          <li>
+            <p>Name it Kalkandam, paste this server URL, and leave authentication empty.</p>
+            <div class="cx-code"><pre id="code-claude">https://kalkandam.in/mcp</pre><button class="cx-copy-btn" type="button" data-copy="code-claude" aria-label="Copy server URL"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg#i-check"></use></svg></button></div>
+          </li>
+        </ol>
+        <p class="cx-note">Claude then finds fonts, converts text and loads fonts by itself. Works on web, desktop and mobile.</p>
+      </div>
+
+      <div class="cx-panel" role="tabpanel" id="panel-dev" aria-labelledby="tab-dev" tabindex="0">
+        <div class="cx-dev-grid">
+          <div class="cx-dev-item">
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-mcp"></use></svg>MCP server</h3>
+            <p>Streamable HTTP. Tools: find fonts, use a font, convert text.</p>
+            <div class="cx-code"><pre id="code-mcp">https://kalkandam.in/mcp</pre><button class="cx-copy-btn" type="button" data-copy="code-mcp" aria-label="Copy server URL"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg#i-check"></use></svg></button></div>
           </div>
-        </article>
-        <article class="connect-card">
-          <h3>ChatGPT</h3>
-          <p><b>Settings → Apps &amp; Connectors</b>, turn on Developer mode under Advanced, then create a connector with the URL above and no authentication.</p>
-          <p>Building a Custom GPT instead? <b>Actions → Import from URL</b>: <code>https://kalkandam.in/openapi.json</code></p>
-        </article>
-        <article class="connect-card">
-          <h3>Gemini</h3>
-          <p>Gemini app: create a <b>Gem</b> and paste the prompt from step 1 into its instructions.</p>
-          <p>Gemini CLI: add to <code>~/.gemini/settings.json</code></p>
-          <div class="snippet small">
-            <pre id="gemini-cfg">{ "mcpServers": { "kalkandam": { "httpUrl": "https://kalkandam.in/mcp" } } }</pre>
-            <button class="btn copy" type="button" data-copy="gemini-cfg">Copy</button>
+          <div class="cx-dev-item">
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-terminal"></use></svg>Claude Code</h3>
+            <div class="cx-code"><pre id="code-cc">claude mcp add --transport http kalkandam https://kalkandam.in/mcp</pre><button class="cx-copy-btn" type="button" data-copy="code-cc" aria-label="Copy command"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg#i-check"></use></svg></button></div>
           </div>
-        </article>
-        <article class="connect-card">
-          <h3>Cursor</h3>
-          <p><a class="btn primary" href="cursor://anysphere.cursor-deeplink/mcp/install?name=kalkandam&amp;config=eyJ1cmwiOiJodHRwczovL2thbGthbmRhbS5pbi9tY3AifQ==">Add to Cursor</a></p>
-        </article>
-        <article class="connect-card">
-          <h3>VS Code</h3>
-          <p><a class="btn primary" href="vscode:mcp/install?%7B%22name%22%3A%22kalkandam%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fkalkandam.in%2Fmcp%22%7D">Add to VS Code</a></p>
-        </article>
+          <div class="cx-dev-item">
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-code"></use></svg>Cursor and VS Code</h3>
+            <div class="cx-row-actions">
+              <a class="btn cx-action" href="cursor://anysphere.cursor-deeplink/mcp/install?name=kalkandam&amp;config=eyJ1cmwiOiJodHRwczovL2thbGthbmRhbS5pbi9tY3AifQ=="><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-cursor"></use></svg><span>Add to Cursor</span></a>
+              <a class="btn cx-action" href="vscode:mcp/install?%7B%22name%22%3A%22kalkandam%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fkalkandam.in%2Fmcp%22%7D"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-code"></use></svg><span>Add to VS Code</span></a>
+            </div>
+          </div>
+          <div class="cx-dev-item">
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-gemini"></use></svg>Gemini CLI</h3>
+            <p>Add to <code>~/.gemini/settings.json</code>:</p>
+            <div class="cx-code"><pre id="code-gcli">{ "mcpServers": { "kalkandam": { "httpUrl": "https://kalkandam.in/mcp" } } }</pre><button class="cx-copy-btn" type="button" data-copy="code-gcli" aria-label="Copy settings"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg#i-check"></use></svg></button></div>
+          </div>
+          <div class="cx-dev-item">
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-chat"></use></svg>ChatGPT connector or Custom GPT</h3>
+            <p>Paid plans: turn on Developer mode in <b>Settings → Apps &amp; Connectors → Advanced</b> and add the MCP server URL. For a Custom GPT, import this schema as an Action:</p>
+            <div class="cx-code"><pre id="code-openapi">https://kalkandam.in/openapi.json</pre><button class="cx-copy-btn" type="button" data-copy="code-openapi" aria-label="Copy schema URL"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg#i-check"></use></svg></button></div>
+          </div>
+          <div class="cx-dev-item">
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg#i-code"></use></svg>HTML and CSS</h3>
+            <p>Load a font like a Google Font. This updates with the font you picked above.</p>
+            <div class="cx-code"><pre id="code-css">&lt;link rel="stylesheet" href="https://kalkandam.in/css?family=Karumbi"&gt;</pre><button class="cx-copy-btn" type="button" data-copy="code-css" aria-label="Copy link tag"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg#i-check"></use></svg></button></div>
+          </div>
+        </div>
+        <p class="cx-note">API: <a href="/api/fonts">find fonts</a>, <a href="/api/fonts/Manjari?text=%E0%B4%93%E0%B4%A3%E0%B4%82">use a font</a>, <a href="/api/convert?to=fml&amp;display=1&amp;text=%E0%B4%95%E0%B5%87%E0%B4%B0%E0%B4%B3%E0%B4%82">convert text</a>. Full reference in <a href="/llms.txt">llms.txt</a> and the <a href="/openapi.json">OpenAPI schema</a>.</p>
       </div>
     </section>
 
-    <section class="about-section" aria-labelledby="code-h">
-      <h2 id="code-h">3. In code, one line</h2>
-      <p class="lt-intro">For HTML posters, slides, Remotion reels or any web page. Works like Google Fonts:</p>
-      <div class="snippet">
-        <pre id="css-link">&lt;link rel="stylesheet" href="https://kalkandam.in/css?family=Anek+Malayalam"&gt;</pre>
-        <button class="btn copy" type="button" data-copy="css-link">Copy</button>
-      </div>
-      <p class="connect-demo" lang="ml">കൊയ്ത്തുത്സവം</p>
-      <p class="lt-intro">Every font also has a WOFF2 and a TTF link for Pillow, ffmpeg, After Effects, Figma or Canva. Legacy ML / FML fonts need converted text; the API does it for you:</p>
-      <ul class="connect-list">
-        <li><a href="/api/fonts">/api/fonts</a>: search fonts (<code>?q=karthika&amp;encoding=fml</code>)</li>
-        <li><a href="/api/fonts/Manjari?text=%E0%B4%93%E0%B4%A3%E0%B4%82">/api/fonts/Manjari?text=ഓണം</a>: CSS, files, licence and ready text for one font</li>
-        <li><a href="/api/convert?to=fml&amp;display=1&amp;text=%E0%B4%95%E0%B5%87%E0%B4%B0%E0%B4%B3%E0%B4%82">/api/convert?to=fml&amp;text=കേരളം</a>: Unicode, ML, FML, ML-KV and Manglish</li>
-        <li><a href="/llms.txt">llms.txt</a> and <a href="/openapi.json">openapi.json</a>: full reference</li>
-      </ul>
-    </section>
-
-    <section class="about-section" aria-labelledby="lic-h">
-      <h2 id="lic-h">Licences</h2>
-      <p class="lt-intro">Fonts belong to their designers. Each result carries its licence and owner, and connected AI tools are told to show them to you. Check before commercial use; see <a href="/about">About</a> for the classic DTP fonts.</p>
-    </section>
+    <p class="cx-fine">Fonts belong to their designers. Your AI is asked to tell you each font's licence; check it before commercial use. <a href="/about">About the fonts</a></p>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
