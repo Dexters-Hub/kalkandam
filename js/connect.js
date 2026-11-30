@@ -310,6 +310,12 @@ tabs.forEach((tab, i) => {
 const fromHash = tabs.find((t) => `#${appOf(t)}` === location.hash);
 select(fromHash || tabs[0]);
 if (fromHash) document.querySelector('.cx-setup').scrollIntoView();
+window.addEventListener('hashchange', () => {
+  const tab = tabs.find((t) => `#${appOf(t)}` === location.hash);
+  if (!tab) return;
+  select(tab, { remember: true });
+  document.querySelector('.cx-setup').scrollIntoView({ behavior: motion.enabled ? 'smooth' : 'auto' });
+});
 window.addEventListener('resize', () => moveTabIndicator(tabs.find((t) => t.getAttribute('aria-selected') === 'true')));
 
 render();
