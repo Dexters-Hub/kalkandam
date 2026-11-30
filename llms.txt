@@ -54,6 +54,19 @@ Tip: tools without complex-script shaping (Pillow without libraqm, ffmpeg `drawt
 - Remotion / React / Canvas: load `woff2_url` with `FontFace`, then `document.fonts.add(...)`.
 - Figma, Canva, Photoshop: download `ttf_url` and install or upload it.
 
+## If your code can't reach kalkandam.in
+
+Some sandboxes block kalkandam.in but allow GitHub. The same files are on GitHub, under `https://raw.githubusercontent.com/Dexters-Hub/kalkandam/main/`:
+
+- Font list: `data/fonts.json`, an array of fonts. Match `family` (and `collection` for legacy fonts).
+- Font files: add a font's `file` (TTF/OTF, for Pillow, ffmpeg or installing) or `web` (WOFF2) to that address.
+- Converter: `js/malayalam.js` is a standalone ES module with `toLegacy(text, 'ml' | 'fml' | 'kv', { forDisplay: true })`, `fromManglish(text)` and `fromLegacy(text)`.
+
+## Before you hand it over
+
+- Check the Malayalam font really rendered. In a browser, `await document.fonts.load('64px "Manjari"')` and then `document.fonts.check('64px "Manjari"')`; in Pillow, the font file opened without an error. If it didn't load, say so rather than handing over a fallback font.
+- Put only the text the user gave on the design. Ask before adding captions, dates or other words.
+
 ## MCP server (Claude, ChatGPT, Gemini CLI, Cursor, VS Code)
 
 Remote MCP endpoint, Streamable HTTP, no auth: `https://kalkandam.in/mcp`. Tools: `search_fonts`, `use_font`, `convert_text`. Setup for each app: https://kalkandam.in/connect
