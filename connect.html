@@ -21,9 +21,9 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions for AI tools">
   <script src="./js/theme.js?v=18"></script>
-  <link rel="stylesheet" href="./css/app.css?v=21">
+  <link rel="stylesheet" href="./css/app.css?v=26">
   <script defer src="./vendor/gsap/gsap.min.js"></script>
-  <script type="module" src="./js/connect.js?v=21"></script>
+  <script type="module" src="./js/connect.js?v=26"></script>
 </head>
 <body class="connect-page">
   <a class="skip" href="#make">Skip to content</a>
@@ -58,45 +58,43 @@
     <section class="cx-make" id="make" aria-labelledby="cx-make-h">
       <h2 id="cx-make-h" class="visually-hidden">Make your prompt</h2>
 
-      <label class="cx-label" for="cx-text">Your text</label>
-      <input class="cx-input" id="cx-text" name="text" type="text" value="ഓണാശംസകൾ" placeholder="ഓണാശംസകൾ or onaashamsakaL…" autocomplete="off" spellcheck="false" aria-describedby="cx-text-hint">
-      <p class="cx-hint" id="cx-text-hint">Type in Malayalam or Manglish (<i>onaashamsakaL</i>).</p>
+      <div class="cx-label-row"><label class="cx-label" for="cx-text">Your text</label><button class="cx-info" type="button" popovertarget="tip-text" aria-label="About typing your text"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-info"></use></svg></button><span class="cx-tip" id="tip-text" popover>Type in Malayalam, or in Manglish like <i>onaashamsakaL</i> and it turns into Malayalam.</span></div>
+      <input class="cx-input" id="cx-text" name="text" type="text" value="ഓണാശംസകൾ" placeholder="ഓണാശംസകൾ or onaashamsakaL…" autocomplete="off" spellcheck="false">
 
-      <div class="cx-preview" aria-live="polite">
-        <p class="cx-preview-text" id="cx-preview" lang="ml">ഓണാശംസകൾ</p>
+      <div class="cx-stage" aria-live="polite">
+        <div class="cx-frame" id="cx-frame"><p class="cx-preview-text" id="cx-preview" lang="ml">ഓണാശംസകൾ</p></div>
         <p class="cx-preview-font" id="cx-preview-font">Karumbi</p>
       </div>
 
       <fieldset class="cx-field">
         <legend class="cx-label">Font</legend>
         <div class="cx-chips" id="cx-fonts"></div>
-        <p class="cx-hint"><a href="/#fonts">See all 700 fonts</a> and copy any name into the prompt.</p>
+        <p class="cx-hint"><a href="/#fonts">Browse all 700 fonts</a></p>
       </fieldset>
 
       <fieldset class="cx-field">
         <legend class="cx-label">You're making</legend>
-        <div class="cx-chips" id="cx-kinds"></div>
+        <div class="cx-chips cx-kinds" id="cx-kinds"></div>
       </fieldset>
 
       <label class="cx-label" for="cx-prompt">Your prompt</label>
       <div class="cx-code cx-prompt-wrap">
         <textarea class="cx-input cx-prompt" id="cx-prompt" name="prompt" rows="5" spellcheck="false" autocomplete="off"></textarea>
-        <button class="cx-copy-btn" type="button" data-copy="cx-prompt" aria-label="Copy prompt"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-check"></use></svg></button>
+        <button class="cx-copy-btn" type="button" data-copy="cx-prompt" aria-label="Copy prompt"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-check"></use></svg></button>
       </div>
 
-      <p class="cx-label cx-open-label">Open it in</p>
+      <div class="cx-label-row cx-open-label"><p class="cx-label">Open it in</p><button class="cx-info" type="button" popovertarget="tip-open" aria-label="About opening your prompt"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-info"></use></svg></button><span class="cx-tip" id="tip-open" popover>ChatGPT and Claude open with your prompt filled in. Gemini can’t, so we copy it for you to paste.</span></div>
       <div class="cx-open">
         <a class="btn cx-ai" id="open-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener" translate="no">
-          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-openai"></use></svg><span>ChatGPT</span><svg class="cx-ico cx-ext" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-external"></use></svg>
+          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-openai"></use></svg><span>ChatGPT</span><svg class="cx-ico cx-ext" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-external"></use></svg>
         </a>
         <a class="btn cx-ai" id="open-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener" translate="no">
-          <img class="cx-ico cx-logo" src="/assets/logos/gemini.svg" width="18" height="18" alt=""><span>Gemini</span><svg class="cx-ico cx-ext" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-external"></use></svg>
+          <img class="cx-ico cx-logo" src="/assets/logos/gemini.svg" width="18" height="18" alt=""><span>Gemini</span><svg class="cx-ico cx-ext" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-external"></use></svg>
         </a>
         <a class="btn cx-ai" id="open-claude" href="https://claude.ai/new" target="_blank" rel="noopener" translate="no">
-          <img class="cx-ico cx-logo" src="/assets/logos/claude.svg" width="18" height="18" alt=""><span>Claude</span><svg class="cx-ico cx-ext" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-external"></use></svg>
+          <img class="cx-ico cx-logo" src="/assets/logos/claude.svg" width="18" height="18" alt=""><span>Claude</span><svg class="cx-ico cx-ext" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-external"></use></svg>
         </a>
       </div>
-      <p class="cx-hint">ChatGPT and Claude open with the prompt filled in. For Gemini, the prompt is copied; paste it when Gemini opens.</p>
     </section>
 
     <section class="cx-setup" aria-labelledby="cx-setup-h">
@@ -105,7 +103,7 @@
 
       <div class="cx-tabs" role="tablist" aria-label="Your AI app">
         <button class="cx-tab" role="tab" type="button" id="tab-chatgpt" aria-controls="panel-chatgpt" aria-selected="true">
-          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-openai"></use></svg><span translate="no">ChatGPT</span>
+          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-openai"></use></svg><span translate="no">ChatGPT</span>
         </button>
         <button class="cx-tab" role="tab" type="button" id="tab-gemini" aria-controls="panel-gemini" aria-selected="false" tabindex="-1">
           <img class="cx-ico cx-logo" src="/assets/logos/gemini.svg" width="18" height="18" alt=""><span translate="no">Gemini</span>
@@ -114,19 +112,18 @@
           <img class="cx-ico cx-logo" src="/assets/logos/claude.svg" width="18" height="18" alt=""><span translate="no">Claude</span>
         </button>
         <button class="cx-tab" role="tab" type="button" id="tab-dev" aria-controls="panel-dev" aria-selected="false" tabindex="-1">
-          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-code"></use></svg><span>Developers</span>
+          <svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-code"></use></svg><span>Developers</span>
         </button>
       </div>
 
       <div class="cx-panel" role="tabpanel" id="panel-chatgpt" aria-labelledby="tab-chatgpt" tabindex="0">
         <ol class="cx-steps">
-          <li><p>In ChatGPT, open <b>Settings → Personalization → Custom instructions</b>.</p></li>
+          <li><p>In ChatGPT, open <b>Settings → Personalization → Custom instructions</b>. <button class="cx-info" type="button" popovertarget="tip-chatgpt" aria-label="About ChatGPT plans"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-info"></use></svg></button><span class="cx-tip" id="tip-chatgpt" popover>Works on every ChatGPT plan. Paid plans can also add Kalkandam as a connector; see Developers.</span></p></li>
           <li>
             <p>Paste this into the box and save.</p>
-            <div class="cx-code"><pre translate="no" id="code-chatgpt">Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it.</pre><button class="cx-copy-btn" type="button" data-copy="code-chatgpt" aria-label="Copy instructions"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-check"></use></svg></button></div>
+            <div class="cx-code"><pre translate="no" id="code-chatgpt">Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it.</pre><button class="cx-copy-btn" type="button" data-copy="code-chatgpt" aria-label="Copy instructions"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-check"></use></svg></button></div>
           </li>
         </ol>
-        <p class="cx-note">Works on every ChatGPT plan. Paid plans can also add Kalkandam as a connector; see Developers.</p>
       </div>
 
       <div class="cx-panel" role="tabpanel" id="panel-gemini" aria-labelledby="tab-gemini" tabindex="0">
@@ -137,7 +134,7 @@
           </li>
           <li>
             <p>Paste this into its instructions and save.</p>
-            <div class="cx-code"><pre translate="no" id="code-gemini">Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it.</pre><button class="cx-copy-btn" type="button" data-copy="code-gemini" aria-label="Copy instructions"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-check"></use></svg></button></div>
+            <div class="cx-code"><pre translate="no" id="code-gemini">Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it.</pre><button class="cx-copy-btn" type="button" data-copy="code-gemini" aria-label="Copy instructions"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-check"></use></svg></button></div>
           </li>
           <li><p>Chat with your Kalkandam Gem whenever you make something in Malayalam.</p></li>
         </ol>
@@ -150,45 +147,44 @@
             <a class="btn cx-action" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener"><img class="cx-ico cx-logo" src="/assets/logos/claude.svg" width="18" height="18" alt=""><span>Open Claude settings</span></a>
           </li>
           <li>
-            <p>Name it Kalkandam, paste this server URL, and leave authentication empty.</p>
-            <div class="cx-code"><pre translate="no" id="code-claude">https://kalkandam.in/mcp</pre><button class="cx-copy-btn" type="button" data-copy="code-claude" aria-label="Copy server URL"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-check"></use></svg></button></div>
+            <p>Name it Kalkandam, paste this server URL, and leave authentication empty. <button class="cx-info" type="button" popovertarget="tip-claude" aria-label="About the Claude connector"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-info"></use></svg></button><span class="cx-tip" id="tip-claude" popover>Claude then finds, loads and converts fonts on its own, on web, desktop and mobile.</span></p>
+            <div class="cx-code"><pre translate="no" id="code-claude">https://kalkandam.in/mcp</pre><button class="cx-copy-btn" type="button" data-copy="code-claude" aria-label="Copy server URL"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-check"></use></svg></button></div>
           </li>
         </ol>
-        <p class="cx-note">Claude then finds fonts, converts text and loads fonts by itself. Works on web, desktop and mobile.</p>
       </div>
 
       <div class="cx-panel" role="tabpanel" id="panel-dev" aria-labelledby="tab-dev" tabindex="0">
         <div class="cx-dev-grid">
           <div class="cx-dev-item">
-            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-mcp"></use></svg>MCP server</h3>
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-mcp"></use></svg>MCP server</h3>
             <p>Streamable HTTP. Tools: find fonts, use a font, convert text.</p>
-            <div class="cx-code"><pre translate="no" id="code-mcp">https://kalkandam.in/mcp</pre><button class="cx-copy-btn" type="button" data-copy="code-mcp" aria-label="Copy server URL"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-check"></use></svg></button></div>
+            <div class="cx-code"><pre translate="no" id="code-mcp">https://kalkandam.in/mcp</pre><button class="cx-copy-btn" type="button" data-copy="code-mcp" aria-label="Copy server URL"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-check"></use></svg></button></div>
           </div>
           <div class="cx-dev-item">
-            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-terminal"></use></svg>Claude Code</h3>
-            <div class="cx-code"><pre translate="no" id="code-cc">claude mcp add --transport http kalkandam https://kalkandam.in/mcp</pre><button class="cx-copy-btn" type="button" data-copy="code-cc" aria-label="Copy command"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-check"></use></svg></button></div>
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-terminal"></use></svg>Claude Code</h3>
+            <div class="cx-code"><pre translate="no" id="code-cc">claude mcp add --transport http kalkandam https://kalkandam.in/mcp</pre><button class="cx-copy-btn" type="button" data-copy="code-cc" aria-label="Copy command"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-check"></use></svg></button></div>
           </div>
           <div class="cx-dev-item">
-            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-code"></use></svg>Cursor and VS Code</h3>
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-code"></use></svg>Cursor and VS Code</h3>
             <div class="cx-row-actions">
-              <a class="btn cx-action" href="cursor://anysphere.cursor-deeplink/mcp/install?name=kalkandam&amp;config=eyJ1cmwiOiJodHRwczovL2thbGthbmRhbS5pbi9tY3AifQ=="><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-cursor"></use></svg><span>Add to Cursor</span></a>
-              <a class="btn cx-action" href="vscode:mcp/install?%7B%22name%22%3A%22kalkandam%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fkalkandam.in%2Fmcp%22%7D"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-code"></use></svg><span>Add to VS Code</span></a>
+              <a class="btn cx-action" href="cursor://anysphere.cursor-deeplink/mcp/install?name=kalkandam&amp;config=eyJ1cmwiOiJodHRwczovL2thbGthbmRhbS5pbi9tY3AifQ=="><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-cursor"></use></svg><span>Add to Cursor</span></a>
+              <a class="btn cx-action" href="vscode:mcp/install?%7B%22name%22%3A%22kalkandam%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fkalkandam.in%2Fmcp%22%7D"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-code"></use></svg><span>Add to VS Code</span></a>
             </div>
           </div>
           <div class="cx-dev-item">
             <h3><img class="cx-ico cx-logo" src="/assets/logos/gemini.svg" width="18" height="18" alt="">Gemini CLI</h3>
             <p>Add to <code>~/.gemini/settings.json</code>:</p>
-            <div class="cx-code"><pre translate="no" id="code-gcli">{ "mcpServers": { "kalkandam": { "httpUrl": "https://kalkandam.in/mcp" } } }</pre><button class="cx-copy-btn" type="button" data-copy="code-gcli" aria-label="Copy settings"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-check"></use></svg></button></div>
+            <div class="cx-code"><pre translate="no" id="code-gcli">{ "mcpServers": { "kalkandam": { "httpUrl": "https://kalkandam.in/mcp" } } }</pre><button class="cx-copy-btn" type="button" data-copy="code-gcli" aria-label="Copy settings"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-check"></use></svg></button></div>
           </div>
           <div class="cx-dev-item">
-            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-openai"></use></svg>ChatGPT connector or Custom GPT</h3>
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-openai"></use></svg>ChatGPT connector or Custom GPT</h3>
             <p>Paid plans: turn on Developer mode in <b>Settings → Apps &amp; Connectors → Advanced</b> and add the MCP server URL. For a Custom GPT, import this schema as an Action:</p>
-            <div class="cx-code"><pre translate="no" id="code-openapi">https://kalkandam.in/openapi.json</pre><button class="cx-copy-btn" type="button" data-copy="code-openapi" aria-label="Copy schema URL"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-check"></use></svg></button></div>
+            <div class="cx-code"><pre translate="no" id="code-openapi">https://kalkandam.in/openapi.json</pre><button class="cx-copy-btn" type="button" data-copy="code-openapi" aria-label="Copy schema URL"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-check"></use></svg></button></div>
           </div>
           <div class="cx-dev-item">
-            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-code"></use></svg>HTML and CSS</h3>
+            <h3><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-code"></use></svg>HTML and CSS</h3>
             <p>Load a font like a Google Font. This updates with the font you picked above.</p>
-            <div class="cx-code"><pre translate="no" id="code-css">&lt;link rel="stylesheet" href="https://kalkandam.in/css?family=Karumbi"&gt;</pre><button class="cx-copy-btn" type="button" data-copy="code-css" aria-label="Copy link tag"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=2#i-check"></use></svg></button></div>
+            <div class="cx-code"><pre translate="no" id="code-css">&lt;link rel="stylesheet" href="https://kalkandam.in/css?family=Karumbi"&gt;</pre><button class="cx-copy-btn" type="button" data-copy="code-css" aria-label="Copy link tag"><svg class="cx-ico i-copy" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-copy"></use></svg><svg class="cx-ico i-check" aria-hidden="true"><use href="/assets/ai-icons.svg?v=3#i-check"></use></svg></button></div>
           </div>
         </div>
         <p class="cx-note">API: <a href="/api/fonts">find fonts</a>, <a href="/api/fonts/Manjari?text=%E0%B4%93%E0%B4%A3%E0%B4%82">use a font</a>, <a href="/api/convert?to=fml&amp;display=1&amp;text=%E0%B4%95%E0%B5%87%E0%B4%B0%E0%B4%B3%E0%B4%82">convert text</a>. Full reference in <a href="/llms.txt">llms.txt</a> and the <a href="/openapi.json">OpenAPI schema</a>.</p>
