@@ -158,6 +158,7 @@ export default {
     }
     const apiResponse = await api(request, url, FONTS);
     if (apiResponse) return apiResponse;
+    if (url.pathname.replace(/\/+$/, '') === '/mcp') return env.ASSETS.fetch(new Request(new URL('/mcp-server', url), request));
     const stats = env.STATS.get(env.STATS.idFromName('global'));
 
     if (url.pathname === '/api/hit') {

@@ -49,13 +49,13 @@
   </script>
 
   <script src="./js/theme.js?v=40"></script>
-  <link rel="stylesheet" href="./css/app.css?v=40">
+  <link rel="stylesheet" href="./css/app.css?v=49">
   <link rel="modulepreload" href="./js/malayalam.js?v=18">
   <link rel="modulepreload" href="./js/motion.js?v=40">
-  <link rel="modulepreload" href="./js/common.js?v=40">
+  <link rel="modulepreload" href="./js/common.js?v=46">
   <script defer src="./vendor/gsap/gsap.min.js"></script>
   <script defer src="./vendor/gsap/Flip.min.js"></script>
-  <script type="module" src="./js/app.js?v=40"></script>
+  <script type="module" src="./js/app.js?v=46"></script>
 </head>
 <body>
   <a class="skip" href="#grid">Skip to fonts</a>
@@ -120,7 +120,10 @@
 
     <section class="filters" aria-label="Filter fonts">
       <label class="sr" for="search">Search fonts</label>
-      <input type="search" id="search" placeholder="Search all fonts…" autocomplete="off" enterkeyhint="search">
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="search" placeholder="Search all fonts…" autocomplete="off" enterkeyhint="search">
+      </div>
       <div class="chips" id="collections" role="group" aria-label="Collection"></div>
       <div class="chips small" id="styles" role="group" aria-label="Style"></div>
     </section>
