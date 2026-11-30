@@ -94,3 +94,19 @@ test('font URLs use https on kalkandam.in and the local origin in dev', async ()
   assert.equal(await urlFor('http://www.kalkandam.in'), 'https://kalkandam.in/fonts/web/unicode-manjari-regular.woff2');
   assert.equal(await urlFor('http://localhost:8787'), 'http://localhost:8787/fonts/web/unicode-manjari-regular.woff2');
 });
+
+test('/api/fonts has the same shape with or without a search', async () => {
+  const bare = await (await call('/api/fonts')).json();
+  const search = await (await call('/api/fonts?q=manjari')).json();
+  assert.ok(Array.isArray(bare.fonts) && bare.fonts.length > 0);
+  assert.ok(Array.isArray(search.fonts) && search.fonts.length > 0);
+  assert.equal(typeof bare.total, 'number');
+});
+
+test('fonts say whether they are variable and what file format they are', async () => {
+  const anek = (await (await call('/api/fonts/Anek%20Malayalam')).json()).font;
+  assert.equal(anek.variable, true);
+  assert.equal(anek.file_format, 'ttf');
+  const chilanka = (await (await call('/api/fonts/Chilanka')).json()).font;
+  assert.equal(chilanka.variable, false);
+});

@@ -46,6 +46,8 @@ export function describe(font, origin) {
     collection: font.collection,
     encoding: font.encoding,
     needs_conversion: legacy,
+    variable: isVariable(font),
+    file_format: font.file.split('.').pop().toLowerCase(),
     css_url: `${origin}/css?font=${encodeURIComponent(font.id)}`,
     woff2_url: `${origin}/${encodePath(font.web)}`,
     ttf_url: RAW + encodePath(font.file),
@@ -384,7 +386,7 @@ export async function api(request, url, loadFonts) {
 
   if (path === '/api/fonts') {
     if (!p.q && !p.query && !p.encoding && !p.collection && !p.limit) {
-      return json({ total: fonts.length, popular: popular(fonts).map((f) => describe(f, origin)), hint: 'Search with ?q=name&encoding=unicode|ml|fml|kv&limit=20' }, 200, cache);
+      return json({ total: fonts.length, note: 'Popular Unicode fonts. Search all with ?q=name&encoding=unicode|ml|fml|kv&limit=20', fonts: popular(fonts).map((f) => describe(f, origin)) }, 200, cache);
     }
     const { total, fonts: found } = findFonts(fonts, { query: p.q || p.query, encoding: p.encoding, collection: p.collection, limit: p.limit });
     return json({ total, fonts: found.map((f) => describe(f, origin)) }, 200, cache);

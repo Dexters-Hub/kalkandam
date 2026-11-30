@@ -23,7 +23,7 @@
             "content": { "application/json": { "schema": { "type": "object", "properties": {
               "total": { "type": "integer" },
               "fonts": { "type": "array", "items": { "$ref": "#/components/schemas/Font" } },
-              "popular": { "type": "array", "items": { "$ref": "#/components/schemas/Font" } }
+              "note": { "type": "string" }
             } } } }
           }
         }
@@ -93,6 +93,8 @@
           "collection": { "type": "string" },
           "encoding": { "type": "string", "enum": ["unicode", "ml", "fml", "kv"] },
           "needs_conversion": { "type": "boolean" },
+          "variable": { "type": "boolean", "description": "Variable font: set weight via CSS font-weight or Pillow set_variation_by_axes." },
+          "file_format": { "type": "string", "description": "Format of ttf_url: ttf or otf." },
           "css_url": { "type": "string" },
           "woff2_url": { "type": "string" },
           "ttf_url": { "type": "string" },
