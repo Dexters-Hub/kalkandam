@@ -1,4 +1,4 @@
-import * as motion from './motion.js?v=18';
+import * as motion from './motion.js?v=19';
 import { initThemeToggle, initStars, initFacts, initSiteStats, trackVisit, designerNames, personSlug, loadFontInfo } from './common.js?v=18';
 import { FACTS } from './facts.js?v=18';
 

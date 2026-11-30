@@ -1,0 +1,108 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kalkandam Malayalam Fonts",
+    "version": "1.0.0",
+    "description": "Free, keyless API for 700+ Malayalam fonts (Unicode, ML-TT, FML, ML-KV) and Malayalam text conversion (Unicode, legacy font encodings, Manglish). Use it whenever you put Malayalam text into a poster, reel, slide, image or web page. Legacy fonts (encoding ml, fml, kv) need text converted with convertText or the text field from useFont.",
+    "license": { "name": "MIT", "url": "https://github.com/Dexters-Hub/kalkandam/blob/main/LICENSE" }
+  },
+  "servers": [{ "url": "https://kalkandam.in" }],
+  "paths": {
+    "/api/fonts": {
+      "get": {
+        "operationId": "searchFonts",
+        "summary": "Search Malayalam fonts by name, family, designer or foundry. With no parameters, returns popular Unicode fonts.",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Font name or family, e.g. Anek Malayalam, Manjari, Karthika." },
+          { "name": "encoding", "in": "query", "schema": { "type": "string", "enum": ["unicode", "ml", "fml", "kv"] }, "description": "unicode renders normal Malayalam text; ml/fml/kv are legacy fonts that need converted text." },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching fonts",
+            "content": { "application/json": { "schema": { "type": "object", "properties": {
+              "total": { "type": "integer" },
+              "fonts": { "type": "array", "items": { "$ref": "#/components/schemas/Font" } },
+              "note": { "type": "string" }
+            } } } }
+          }
+        }
+      }
+    },
+    "/api/fonts/{font}": {
+      "get": {
+        "operationId": "useFont",
+        "summary": "Get the CSS @font-face, WOFF2/TTF URLs and licence for one font, plus the given text converted to the encoding the font needs.",
+        "parameters": [
+          { "name": "font", "in": "path", "required": true, "schema": { "type": "string" }, "description": "Font id from searchFonts or a family name such as Anek Malayalam." },
+          { "name": "text", "in": "query", "schema": { "type": "string" }, "description": "Malayalam (Unicode or Manglish) text to prepare for this font." }
+        ],
+        "responses": {
+          "200": {
+            "description": "Font usage details",
+            "content": { "application/json": { "schema": { "type": "object", "properties": {
+              "font": { "$ref": "#/components/schemas/Font" },
+              "css": { "type": "string", "description": "@font-face rules to paste into a <style> block." },
+              "css_link": { "type": "string", "description": "<link> tag that loads the font family." },
+              "css_rule": { "type": "string" },
+              "text": { "type": "string", "description": "The text to render in this font (converted for legacy fonts)." },
+              "text_unicode": { "type": "string" },
+              "text_for_design_apps": { "type": "string", "description": "Legacy fonts only: text for pasting into Photoshop, Illustrator, PageMaker." },
+              "note": { "type": "string" }
+            } } } }
+          },
+          "404": { "description": "No font matched" }
+        }
+      }
+    },
+    "/api/convert": {
+      "get": {
+        "operationId": "convertText",
+        "summary": "Convert Malayalam text between Unicode, legacy font encodings (ml = ML-TT, fml = FML, kv = ML-KV) and Manglish.",
+        "parameters": [
+          { "name": "text", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "to", "in": "query", "required": true, "schema": { "type": "string", "enum": ["unicode", "ml", "fml", "kv", "manglish"] } },
+          { "name": "from", "in": "query", "schema": { "type": "string", "enum": ["auto", "unicode", "legacy", "manglish"], "default": "auto" } },
+          { "name": "display", "in": "query", "schema": { "type": "boolean", "default": false }, "description": "true when the legacy text will be rendered in a browser, HTML, SVG or canvas." },
+          { "name": "format", "in": "query", "required": true, "schema": { "type": "string", "enum": ["json"] }, "description": "Always json." }
+        ],
+        "responses": {
+          "200": {
+            "description": "Converted text",
+            "content": {
+              "application/json": { "schema": { "type": "object", "properties": { "text": { "type": "string" }, "to": { "type": "string" } } } }
+            }
+          },
+          "400": { "description": "Missing or invalid parameter" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Font": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "family": { "type": "string" },
+          "css_family": { "type": "string", "description": "Value to use in CSS font-family." },
+          "style": { "type": "string" },
+          "weight": { "type": ["integer", "string"] },
+          "italic": { "type": "boolean" },
+          "collection": { "type": "string" },
+          "encoding": { "type": "string", "enum": ["unicode", "ml", "fml", "kv"] },
+          "needs_conversion": { "type": "boolean" },
+          "variable": { "type": "boolean", "description": "Variable font: set weight via CSS font-weight or Pillow set_variation_by_axes." },
+          "file_format": { "type": "string", "description": "Format of ttf_url: ttf or otf." },
+          "css_url": { "type": "string" },
+          "woff2_url": { "type": "string" },
+          "ttf_url": { "type": "string" },
+          "license": { "type": ["string", "null"] },
+          "owner": { "type": ["string", "null"] },
+          "copyright": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
