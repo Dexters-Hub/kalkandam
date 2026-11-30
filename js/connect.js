@@ -18,12 +18,13 @@ const OPENERS = ['unicode-karumbi-regular', 'unicode-chilanka-regular', 'unicode
 
 // Each format's real pixel size drives the frame's shape and goes into the prompt.
 const KINDS = [
-  { id: 'poster', name: 'poster', label: 'Poster', size: 'A4, 2480 × 3508 px', w: 2480, h: 3508, icon: '<path d="M6 2.5h12v19H6z"/><path d="M9 15h6M9 18h4"/>' },
   { id: 'instagram', name: 'Instagram post', label: 'Instagram', size: '1080 × 1350 px', w: 1080, h: 1350, icon: '<rect x="4.5" y="2.5" width="15" height="19" rx="4"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.25" cy="6.5" r=".9" fill="currentColor" stroke="none"/>' },
   { id: 'reel', name: 'reel cover', label: 'Reel', size: '1080 × 1920 px', w: 1080, h: 1920, icon: '<rect x="6.5" y="1.5" width="11" height="21" rx="2.5"/><path d="M10.5 9v6l4.5-3z" fill="currentColor" stroke="none"/>' },
   { id: 'status', name: 'WhatsApp status', label: 'Status', size: '1080 × 1920 px', w: 1080, h: 1920, icon: '<circle cx="12" cy="12" r="9.5" stroke-dasharray="12.5 2.4"/><circle cx="12" cy="12" r="5.5"/>' },
   { id: 'thumbnail', name: 'YouTube thumbnail', label: 'Thumbnail', size: '1280 × 720 px', w: 1280, h: 720, icon: '<rect x="1.5" y="5.5" width="21" height="13" rx="2.5"/><path d="M10 9v6l5-3z" fill="currentColor" stroke="none"/>' },
+  { id: 'poster', name: 'poster', label: 'Poster', size: 'A4, 2480 × 3508 px', w: 2480, h: 3508, icon: '<path d="M6 2.5h12v19H6z"/><path d="M9 15h6M9 18h4"/>' },
   { id: 'invite', name: 'invitation card', label: 'Invitation', size: '5 × 7 in, 1500 × 2100 px', w: 1500, h: 2100, icon: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6.5l9 6.5 9-6.5"/>' },
+  { id: 'banner', name: 'banner', label: 'Banner', size: '3:1, 1500 × 500 px', w: 1500, h: 500, icon: '<rect x="1.5" y="7.5" width="21" height="9" rx="1.5"/><path d="M5 12h9M17 12h2"/>' },
 ];
 
 const PALETTES = [
@@ -87,7 +88,8 @@ function buildPrompt() {
   const { kind, font, text, palette } = state;
   const thing = `${/^[aeiou]/i.test(kind.name) ? 'an' : 'a'} ${kind.name} (${kind.size})`;
   const what = text ? `with the Malayalam text “${text}”` : 'in Malayalam';
-  return `${LLMS}\n\nMake ${thing} ${what} in the ${font ? font.display : 'Karumbi'} font from Kalkandam, using a ${palette.name} colour palette.`;
+  const colours = `background ${palette.bg}, text ${palette.ink}, accent ${palette.accent}`;
+  return `${LLMS}\n\nMake ${thing} ${what} in the ${font ? font.display : 'Karumbi'} font from Kalkandam, using a ${palette.name} colour palette (${colours}).`;
 }
 
 // Display fonts like Karumbi draw well past their advance widths, which layout can't see.
@@ -155,17 +157,30 @@ function sizeFrame({ animate = false } = {}) {
   }
 }
 
+const SWATCHES = [['bg', 'Background'], ['ink', 'Text'], ['accent', 'Accent']];
 function applyPalette() {
   const frame = $('cx-frame');
-  for (const key of ['bg', 'ink', 'accent']) frame.style.setProperty(`--t-${key}`, state.palette[key]);
+  for (const [key] of SWATCHES) frame.style.setProperty(`--t-${key}`, state.palette[key]);
+  $('cx-palette').setAttribute('aria-label', `Colour palette: ${state.palette.name}`);
+  $('cx-palette').replaceChildren(...SWATCHES.map(([key, label]) => {
+    const hex = state.palette[key];
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'cx-swatch' });
+    button.setAttribute('aria-label', `Copy ${label.toLowerCase()} colour ${hex}`);
+    button.title = label;
+    const dot = Object.assign(document.createElement('span'), { className: 'cx-swatch-dot' });
+    dot.style.background = hex;
+    button.append(dot, Object.assign(document.createElement('span'), { textContent: hex, translate: false }));
+    button.addEventListener('click', () => copy(hex, button, `Copied ${hex}`));
+    return button;
+  }));
 }
 
 function render() {
   layoutText();
-  const { font, kind, palette } = state;
+  const { font, kind } = state;
   if (font) {
     const converted = font.encoding === 'unicode' ? '' : `, converted to ${font.encoding.toUpperCase()}`;
-    $('cx-preview-font').textContent = `${font.display}${converted} · ${kind.label} · ${palette.name}`;
+    $('cx-preview-font').textContent = `${font.display}${converted} · ${kind.label}`;
     $('code-css').textContent = `<link rel="stylesheet" href="https://kalkandam.in/css?family=${encodeURIComponent(font.display).replace(/%20/g, '+')}">`;
   }
   if (!state.edited) $('cx-prompt').value = buildPrompt();
@@ -295,6 +310,27 @@ window.addEventListener('resize', () => moveTabIndicator(tabs.find((t) => t.getA
 
 render();
 motion.pressFeedback();
+
+// The headline's last word cycles through apps and formats; click to skip, hover to pause.
+const CYCLE = ['AI', 'ChatGPT', 'Gemini', 'Claude', 'posters', 'reels', 'thumbnails'];
+if (motion.enabled) {
+  const word = $('cx-cycle');
+  let index = 0;
+  let timer;
+  const next = () => {
+    index = (index + 1) % CYCLE.length;
+    window.gsap.timeline()
+      .to(word, { yPercent: -35, opacity: 0, filter: 'blur(6px)', duration: 0.28, ease: 'power2.in', onComplete: () => { word.textContent = CYCLE[index]; } })
+      .fromTo(word, { yPercent: 35, opacity: 0, filter: 'blur(6px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', clearProps: 'filter' });
+  };
+  const start = () => { clearInterval(timer); timer = setInterval(next, 2400); };
+  const stop = () => clearInterval(timer);
+  word.addEventListener('click', () => { next(); start(); });
+  word.addEventListener('mouseenter', stop);
+  word.addEventListener('mouseleave', start);
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  start();
+}
 if (motion.enabled && !fromHash) {
   window.gsap.timeline({ defaults: { ease: 'expo.out' } })
     .from('.cx-hero > *', { y: 16, opacity: 0, stagger: 0.08, duration: 0.8 })

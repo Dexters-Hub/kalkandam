@@ -21,9 +21,9 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions for AI tools">
   <script src="./js/theme.js?v=18"></script>
-  <link rel="stylesheet" href="./css/app.css?v=31">
+  <link rel="stylesheet" href="./css/app.css?v=34">
   <script defer src="./vendor/gsap/gsap.min.js"></script>
-  <script type="module" src="./js/connect.js?v=29"></script>
+  <script type="module" src="./js/connect.js?v=32"></script>
 </head>
 <body class="connect-page">
   <a class="skip" href="#make">Skip to content</a>
@@ -56,7 +56,7 @@
 
   <main class="view connect">
     <section class="cx-hero" aria-labelledby="cx-title">
-      <h1 id="cx-title">Malayalam fonts for your AI</h1>
+      <h1 id="cx-title" aria-label="Malayalam fonts for your AI">Malayalam fonts for your <span class="cx-cycle" id="cx-cycle" aria-hidden="true">AI</span></h1>
       <p class="cx-lede">ChatGPT and Gemini put almost every Malayalam poster in the same font. Pick one of 700 here, and your AI uses it.</p>
     </section>
 
@@ -73,6 +73,7 @@
           <p class="cx-preview-font" id="cx-preview-font"></p>
           <button class="btn cx-shuffle" type="button" id="cx-shuffle"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=4#i-dice"></use></svg><span>Shuffle</span></button>
         </div>
+        <div class="cx-palette" id="cx-palette" role="group" aria-label="Colour palette"></div>
       </div>
 
       <div class="cx-label-row"><label class="cx-label" for="cx-text">Your text</label><button class="cx-info" type="button" popovertarget="tip-text" aria-label="About typing your text"><svg class="cx-ico" aria-hidden="true"><use href="/assets/ai-icons.svg?v=4#i-info"></use></svg></button><span class="cx-tip" id="tip-text" popover>Type in Malayalam, or in Manglish like <i>onaashamsakaL</i> and it turns into Malayalam.</span></div>
