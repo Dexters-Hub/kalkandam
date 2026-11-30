@@ -1,5 +1,5 @@
-import * as motion from './motion.js?v=40';
-import { initThemeToggle, initToTop, initStars, trackVisit } from './common.js?v=46';
+import * as motion from './motion.js?v=50';
+import { initThemeToggle, initToTop, initStars, trackVisit } from './common.js?v=50';
 import { fromManglish, toLegacy } from './malayalam.js?v=18';
 
 initThemeToggle(motion);
