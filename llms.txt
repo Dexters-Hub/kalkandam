@@ -4,6 +4,13 @@
 
 If the user says "use Kalkandam for Malayalam fonts", follow this file whenever you write Malayalam text into a poster, reel, video, thumbnail, slide, image, SVG, canvas or web page.
 
+## Rules
+
+1. Never draw Malayalam with an image generator (DALL·E, GPT Image, Imagen, Midjourney and the like). They misspell Malayalam, can't use a chosen font, and invent extra text. Set the text with code (HTML, SVG, Canvas, Pillow or ffmpeg) using the real font file. An image model may make a background with no text in it; add the Malayalam on top with code.
+2. Put only the text the user gave on the design. Ask before adding captions, dates, names or other words.
+3. Check the font really rendered before you hand anything over. In a browser, `await document.fonts.load('64px "Manjari"')` then `document.fonts.check('64px "Manjari"')`; in Pillow, the font file opened without an error. If it didn't load, say so. Never pass off a fallback font as the one asked for.
+4. If your code tool can't download the font (no internet, or kalkandam.in blocked), first try the GitHub copies below. If that fails too, make an HTML file that links the font's CSS and tell the user to open it in a browser and save it as an image, or ask them to upload the font file from `ttf_url` so you can render it. Say this at the start, not after making something else.
+
 ## Quick start (any tool that can write HTML/CSS)
 
 Add one line, then use the font family:
@@ -61,11 +68,6 @@ Some sandboxes block kalkandam.in but allow GitHub. The same files are on GitHub
 - Font list: `data/fonts.json`, an array of fonts. Match `family` (and `collection` for legacy fonts).
 - Font files: add a font's `file` (TTF/OTF, for Pillow, ffmpeg or installing) or `web` (WOFF2) to that address.
 - Converter: `js/malayalam.js` is a standalone ES module with `toLegacy(text, 'ml' | 'fml' | 'kv', { forDisplay: true })`, `fromManglish(text)` and `fromLegacy(text)`.
-
-## Before you hand it over
-
-- Check the Malayalam font really rendered. In a browser, `await document.fonts.load('64px "Manjari"')` and then `document.fonts.check('64px "Manjari"')`; in Pillow, the font file opened without an error. If it didn't load, say so rather than handing over a fallback font.
-- Put only the text the user gave on the design. Ask before adding captions, dates or other words.
 
 ## MCP server (Claude, ChatGPT, Gemini CLI, Cursor, VS Code)
 

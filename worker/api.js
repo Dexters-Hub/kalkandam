@@ -188,7 +188,8 @@ For posters, reels, thumbnails, slides, web pages and images:
 2. Call use_font with the font and the text. It returns @font-face CSS, WOFF2 and TTF URLs, and the text in the encoding that font needs.
 3. Legacy fonts (ML-TT, FML, ML-KV) can't render Unicode Malayalam: always use the converted text. They are also the safe choice for tools without complex-script shaping (Pillow without libraqm, ffmpeg drawtext), since each glyph is one character.
 4. convert_text also turns Manglish ("ente kEraLam") into Malayalam and back.
-Tell the user each font's licence and owner when you hand over a design.`;
+5. Set Malayalam with code (HTML, SVG, Canvas, Pillow, ffmpeg) using the font file. Never draw it with an image generator: it misspells Malayalam and can't use the font.
+Use only the text the user gave, check the font really loaded, and tell the user each font's licence and owner when you hand over a design.`;
 
 const TOOLS = [
   {
