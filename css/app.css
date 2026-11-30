@@ -706,7 +706,7 @@ html[data-view="convert"] #view-convert, html[data-view="try"] #view-try { displ
   background: var(--t-bg); color: var(--t-ink); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden;
   transition: background-color .45s, color .45s;
 }
-.cx-frame::before, .cx-frame::after { content: ""; position: absolute; pointer-events: none; transition: background-color .45s, border-color .45s; }
+.cx-frame::before, .cx-frame::after { content: ""; position: absolute; pointer-events: none; transition: background-color .2s, border-color .2s; }
 .cx-frame[data-kind="poster"]::before { inset: auto 0 0; height: 9%; background: var(--t-accent); }
 .cx-frame[data-kind="poster"]::after { top: 7%; left: 50%; width: 18%; height: 2px; translate: -50% 0; background: var(--t-accent); }
 .cx-frame[data-kind="instagram"]::before { width: 46%; aspect-ratio: 1; top: -14%; right: -14%; border-radius: 50%; background: var(--t-accent); opacity: .85; }
@@ -829,7 +829,7 @@ html[data-view="convert"] #view-convert, html[data-view="try"] #view-try { displ
 .cx-kind { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 76px; min-height: 64px; padding: 8px 10px; border-radius: 14px; font-size: .8rem; }
 .cx-kind svg { width: 24px; height: 24px; transition: transform .25s; }
 .cx-kind:hover svg { transform: translateY(-1px); }
-.cx-kind[aria-pressed="true"] svg { color: var(--accent-text); }
+.cx-kind[aria-pressed="true"] svg { color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .cx-kind svg { transition: none; } }
 
 .cx-field-kinds { margin: 0 0 14px; }
@@ -855,4 +855,4 @@ html[data-view="convert"] #view-convert, html[data-view="try"] #view-try { displ
 .cx-swatch-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
 .cx-swatch.copied { border-color: var(--ok); }
 
-.cx-cycle { display: inline-block; color: var(--accent-text); cursor: pointer; will-change: transform, opacity; }
+.cx-cycle { display: inline-block; cursor: pointer; will-change: transform, opacity; }

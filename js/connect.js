@@ -1,4 +1,4 @@
-import * as motion from './motion.js?v=18';
+import * as motion from './motion.js?v=19';
 import { initThemeToggle, initStars, trackVisit } from './common.js?v=18';
 import { fromManglish, toLegacy } from './malayalam.js?v=18';
 
@@ -28,14 +28,14 @@ const KINDS = [
 ];
 
 const PALETTES = [
-  { name: 'kasavu cream and gold', bg: '#f6efd9', ink: '#5a1e16', accent: '#c9a227' },
-  { name: 'Onam yellow and leaf green', bg: '#ffd23f', ink: '#1f4d2b', accent: '#e4572e' },
-  { name: 'monsoon teal and orange', bg: '#0f4c5c', ink: '#f6f1e7', accent: '#e36414' },
-  { name: 'Christmas red and pine', bg: '#b3122e', ink: '#fff7ea', accent: '#1e5631' },
-  { name: 'midnight and marigold', bg: '#14213d', ink: '#f5f5f5', accent: '#fca311' },
-  { name: 'lotus pink and plum', bg: '#f7d6e0', ink: '#3a1c32', accent: '#e0457b' },
-  { name: 'temple maroon and brass', bg: '#5c0a14', ink: '#f8e9c8', accent: '#d4a017' },
-  { name: 'coconut and coffee', bg: '#ede0d4', ink: '#3e2723', accent: '#7f5539' },
+  { name: 'paper and ink', bg: '#fafaf8', ink: '#121212', accent: '#ff4f1f' },
+  { name: 'kasavu cream and gold', bg: '#f3ecdc', ink: '#3b2a1a', accent: '#b08d3c' },
+  { name: 'banana leaf', bg: '#e7ede3', ink: '#1f3a2a', accent: '#6b8f5e' },
+  { name: 'monsoon slate', bg: '#2f3e46', ink: '#eef1ef', accent: '#9fb8ad' },
+  { name: 'laterite clay', bg: '#efe4da', ink: '#4a2c22', accent: '#b5654a' },
+  { name: 'midnight and brass', bg: '#16181d', ink: '#f3f2ef', accent: '#d9b36c' },
+  { name: 'temple maroon', bg: '#4a1a1f', ink: '#f4e9d8', accent: '#c9a25a' },
+  { name: 'coconut and coffee', bg: '#ede4da', ink: '#3e2b22', accent: '#8a6a52' },
 ];
 
 // Everyday words to start from; an empty box falls back to today's word.
@@ -153,7 +153,7 @@ function sizeFrame({ animate = false } = {}) {
   const size = { width: Math.round(height * ratio), height };
   frame.dataset.kind = state.kind.id;
   if (animate && motion.enabled) {
-    window.gsap.to(frame, { ...size, duration: 0.6, ease: 'expo.out', onUpdate: layoutText });
+    window.gsap.to(frame, { ...size, duration: 0.35, ease: 'power3.out', onUpdate: layoutText });
   } else {
     Object.assign(frame.style, { width: `${size.width}px`, height: `${size.height}px` });
     layoutText();
@@ -219,7 +219,7 @@ new ResizeObserver(layoutText).observe($('cx-frame'));
 window.addEventListener('resize', () => sizeFrame());
 
 $('cx-shuffle').addEventListener('click', (e) => {
-  if (motion.enabled) window.gsap.fromTo(e.currentTarget.querySelector('svg'), { rotate: 0 }, { rotate: 360, duration: 0.6, ease: 'back.out(1.6)' });
+  if (motion.enabled) window.gsap.fromTo(e.currentTarget.querySelector('svg'), { rotate: 0 }, { rotate: 360, duration: 0.4, ease: 'power3.out' });
   shuffle();
 });
 $('cx-text').placeholder = `${defaultWord} or ${defaultManglish}…`;
@@ -324,10 +324,10 @@ if (motion.enabled) {
   const next = () => {
     index = (index + 1) % CYCLE.length;
     window.gsap.timeline()
-      .to(word, { yPercent: -35, opacity: 0, filter: 'blur(6px)', duration: 0.28, ease: 'power2.in', onComplete: () => { word.textContent = CYCLE[index]; } })
-      .fromTo(word, { yPercent: 35, opacity: 0, filter: 'blur(6px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', clearProps: 'filter' });
+      .to(word, { yPercent: -30, opacity: 0, duration: 0.15, ease: 'power2.in', onComplete: () => { word.textContent = CYCLE[index]; } })
+      .fromTo(word, { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.25, ease: 'power3.out' });
   };
-  const start = () => { clearInterval(timer); timer = setInterval(next, 2400); };
+  const start = () => { clearInterval(timer); timer = setInterval(next, 2000); };
   const stop = () => clearInterval(timer);
   word.addEventListener('click', () => { next(); start(); });
   word.addEventListener('mouseenter', stop);
@@ -337,6 +337,6 @@ if (motion.enabled) {
 }
 if (motion.enabled && !fromHash) {
   window.gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .from('.cx-hero > *', { y: 16, opacity: 0, stagger: 0.08, duration: 0.8 })
-    .from('.cx-make', { y: 24, opacity: 0, duration: 0.9 }, '-=0.55');
+    .from('.cx-hero > *', { y: 10, opacity: 0, stagger: 0.05, duration: 0.4 })
+    .from('.cx-make', { y: 12, opacity: 0, duration: 0.45 }, '-=0.3');
 }
