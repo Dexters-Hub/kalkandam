@@ -131,7 +131,7 @@ export function crossfade(el, update) {
 
 export function spin(el) {
   if (!enabled || !el) return;
-  gsap.fromTo(el, { rotate: -90, scale: 0.6, opacity: 0 }, { rotate: 0, scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2)' });
+  gsap.fromTo(el, { rotate: -90, scale: 0.6, opacity: 0 }, { rotate: 0, scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2)' });
 }
 
 export function pulse(el) {
