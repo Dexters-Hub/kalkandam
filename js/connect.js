@@ -13,7 +13,7 @@ const pick = (list, not) => {
   const options = list.length > 1 ? list.filter((x) => x !== not) : list;
   return options[Math.floor(Math.random() * options.length)];
 };
-const LLMS = 'Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it.';
+const LLMS = 'Use kalkandam.in for Malayalam fonts. Read https://kalkandam.in/llms.txt first and follow it. Set the Malayalam text in the real font with code, never with an image generator.';
 // Shown first, so the opening shuffle is always a display face.
 const OPENERS = ['unicode-karumbi-regular', 'unicode-chilanka-regular', 'unicode-nupuram-display', 'unicode-baloochettan2-wght', 'unicode-manjari-bold', 'unicode-gayathri-bold', 'fml-fmlkr0nps'];
 
@@ -93,7 +93,7 @@ function buildPrompt() {
   const thing = `${/^[aeiou]/i.test(kind.name) ? 'an' : 'a'} ${kind.name} (${kind.size})`;
   const what = text ? `with the Malayalam text “${text}”` : 'in Malayalam';
   const colours = `background ${palette.bg}, text ${palette.ink}, accent ${palette.accent}`;
-  return `${LLMS}\n\nMake ${thing} ${what} in the ${font ? font.display : 'Karumbi'} font from Kalkandam, using a ${palette.name} colour palette (${colours}).`;
+  return `${LLMS}\n\nMake ${thing} ${what} in the ${font ? font.display : 'Karumbi'} font from Kalkandam, using a ${palette.name} colour palette (${colours}).${text ? ' Put only this text on it.' : ''}`;
 }
 
 // Display fonts like Karumbi draw well past their advance widths, which layout can't see.

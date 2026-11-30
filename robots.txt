@@ -1,4 +1,18 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+
+# Crawlers that only collect training data. Google-Extended is left out on
+# purpose: Gemini needs it to read llms.txt when someone asks it to use Kalkandam.
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: Diffbot
+User-agent: GPTBot
+User-agent: meta-externalagent
+User-agent: omgili
+Disallow: /
 
 Sitemap: https://kalkandam.in/sitemap.xml
