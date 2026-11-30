@@ -131,7 +131,19 @@ code { background: var(--sunk); padding: 1px 6px; border-radius: 6px; font-size:
 .ai-arrow { display: inline-block; margin-left: .3em; transition: transform .2s; }
 .ai-link:hover .ai-arrow { transform: translateX(2px); }
 @media (prefers-reduced-motion: reduce) { .ai-arrow { transition: none; } }
-@media (max-width: 420px) { .ai-full { display: none; } }
+@media (max-width: 420px) {
+  .ai-full { display: none; }
+  .star-label { display: none; }
+  .top .star-count { padding-left: 0; margin-left: 0; border-left: 0; }
+  .top-actions { gap: 6px; }
+}
+@media (max-width: 340px) {
+  .top { gap: 6px; }
+  .brand { gap: 8px; }
+  .top .star-count { display: none !important; }
+  .theme-toggle, .star { width: 30px; height: 30px; }
+  .star { justify-content: center; padding: 0; }
+}
 .theme-toggle {
   display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
   border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer;
