@@ -51,12 +51,16 @@ function chips(container, items, label, current, onPick) {
 
 // ---------- preview + prompt ----------
 const toUnicode = (raw) => (/[ഀ-ൿ]/.test(raw) || !/[A-Za-z]/.test(raw) ? raw : fromManglish(raw));
-const buildPrompt = () => `${LLMS}\n\nMake a ${state.kind} with the Malayalam text "${state.text}" in the ${state.font.name} font from Kalkandam.`;
+const buildPrompt = () => (state.text
+  ? `${LLMS}\n\nMake a ${state.kind} with the Malayalam text “${state.text}” in the ${state.font.name} font from Kalkandam.`
+  : `${LLMS}\n\nMake a ${state.kind} in Malayalam using the ${state.font.name} font from Kalkandam.`);
 
 function render() {
   const preview = $('cx-preview');
-  preview.textContent = (state.font.legacy ? toLegacy(state.text, state.font.legacy, { forDisplay: true }) : state.text) || ' ';
-  preview.style.fontFamily = `'${state.font.css}', sans-serif`;
+  const empty = !state.text;
+  preview.classList.toggle('is-empty', empty);
+  preview.textContent = empty ? 'Type your text above' : (state.font.legacy ? toLegacy(state.text, state.font.legacy, { forDisplay: true }) : state.text);
+  preview.style.fontFamily = empty ? '' : `'${state.font.css}', sans-serif`;
   $('cx-preview-font').textContent = state.font.legacy ? `${state.font.name}, text converted to FML for you` : state.font.name;
   loadFont(state.font);
 
@@ -103,7 +107,7 @@ $('open-gemini').addEventListener('click', () => copy($('cx-prompt').value, null
 
 // ---------- tabs (WAI-ARIA tabs pattern) ----------
 const tabs = [...document.querySelectorAll('.cx-tab')];
-function select(tab, focus) {
+function select(tab, focus, remember) {
   for (const t of tabs) {
     const on = t === tab;
     t.setAttribute('aria-selected', String(on));
@@ -111,16 +115,20 @@ function select(tab, focus) {
     $(t.getAttribute('aria-controls')).hidden = !on;
   }
   if (focus) tab.focus();
+  // Keep the chosen app in the URL so it can be shared (#gemini).
+  if (remember) history.replaceState(null, '', `#${tab.id.slice(4)}`);
 }
 tabs.forEach((tab, i) => {
-  tab.addEventListener('click', () => select(tab));
+  tab.addEventListener('click', () => select(tab, false, true));
   tab.addEventListener('keydown', (e) => {
     const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
     if (next === undefined) return;
     e.preventDefault();
-    select(tabs[(next + tabs.length) % tabs.length], true);
+    select(tabs[(next + tabs.length) % tabs.length], true, true);
   });
 });
-select(tabs[0]);
+const fromHash = tabs.find((t) => `#${t.id.slice(4)}` === location.hash);
+select(fromHash || tabs[0]);
+if (fromHash) document.querySelector('.cx-setup').scrollIntoView();
 
 render();
