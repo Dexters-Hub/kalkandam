@@ -15,7 +15,7 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-const FONT_VERSION = 3;
+const FONT_VERSION = 4;
 const SAMPLE = 'കൽക്കണ്ടം';
 
 function pickStyle(styles) {

@@ -5,7 +5,7 @@ import { FACTS } from './facts.js?v=18';
 import { VOWELS, CONSONANT_GROUPS, CHILLUS, SIGNS, CONJUNCTS, DIGITS } from './letters-data.js?v=18';
 
 const $ = (sel, root = document) => root.querySelector(sel);
-const FONT_VERSION = 3;
+const FONT_VERSION = 4;
 const DEFAULT_FONT = 'unicode-manjari-regular';
 
 let mlVoice = null;

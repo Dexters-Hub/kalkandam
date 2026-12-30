@@ -4,7 +4,7 @@ import { FACTS } from '/js/facts.js?v=18';
 
 const WITH_DIGITS = [
   'unicode-anekmalayalam-wdth-wght', 'unicode-anjalioldlipi-regular', 'unicode-baloochettan2-wght', 'unicode-chilanka-regular',
-  'unicode-dyuthi-regular', 'unicode-gayathri-bold', 'unicode-karumbi-regular', 'unicode-keraleeyam-regular', 'unicode-malini-bold',
+  'unicode-dyuthi-regular', 'unicode-gayathri-bold', 'unicode-karumbi-regular', 'unicode-keraleeyam-regular', 'unicode-malini-opsz-slnt-wdth-wght',
   'unicode-manjari-bold', 'unicode-meera-regular', 'unicode-notosansmalayalam-bold', 'unicode-notoserifmalayalam-bold',
   'unicode-nupuram-bold-oblique', 'unicode-nupuram-calligraphy-bold', 'unicode-nupuram-color-colrv0', 'unicode-nupuram-display',
   'unicode-nupuram-dots', 'unicode-rit-bahadur-bold', 'unicode-ritchingam', 'unicode-rit-ezhuthu-regular', 'unicode-rit-indira-bold',
@@ -12,7 +12,7 @@ const WITH_DIGITS = [
   'unicode-rit-rachana-bold', 'unicode-rit-sundar', 'unicode-rit-tnjoy-bold', 'unicode-rit-thaara', 'unicode-rit-uroob',
   'unicode-rachana-bold', 'unicode-suruma', 'unicode-uroob-regular', 'mlu-mlu-chandrika-bold-old-lipi', 'mlu-mlu-keralam-bold',
 ];
-const FONT_VERSION = 3;
+const FONT_VERSION = 4;
 const gsap = window.gsap;
 const loaded = new Map();
 
@@ -26,7 +26,7 @@ function load(font) {
 
 async function main() {
   const fonts = await (await fetch('/data/fonts.json', { cache: 'no-cache' })).json();
-  const pool = fonts.filter((f) => WITH_DIGITS.includes(f.id));
+  const pool = fonts.filter((f) => WITH_DIGITS.includes(f.id) || f.aliases?.some((a) => WITH_DIGITS.includes(a)));
   if (!pool.length) return;
   const digits = [...document.querySelectorAll('.nf-digit')];
   const label = document.querySelector('#nf-fonts');

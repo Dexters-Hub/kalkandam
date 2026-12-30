@@ -99,7 +99,8 @@ export function resolveFonts(fonts, refs) {
   for (const ref of refs) {
     const r = fold(ref);
     if (!r) continue;
-    const byId = fonts.find((f) => fold(f.id) === r);
+    // Old ids (kept in `aliases` by scripts/build_fonts.py) still resolve after a family's files change.
+    const byId = fonts.find((f) => fold(f.id) === r) ?? fonts.find((f) => f.aliases?.some((a) => fold(a) === r));
     if (byId) {
       found.set(byId.id, byId);
       continue;

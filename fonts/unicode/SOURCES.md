@@ -32,7 +32,7 @@ preserved in Fedora's package source archive (`src.fedoraproject.org`).
 | Raghu Malayalam Sans | `Raghu-Malayalam-Sans/` | 1 | `GPL-2.0-only` (`LICENSE.txt`) | R K Joshi, Rajith Kumar K M (CDAC Mumbai) / SMC | https://smc.org.in/downloads/fonts/raghumalayalamsans/raghumalayalamsans.zip; license: https://github.com/smc/RaghuMalayalamSans |
 | AnjaliOldLipi | `Anjali-Old-Lipi/` | 1 | `OFL-1.1` (`LICENSE.txt`) | Kevin & Siji / SMC | https://smc.org.in/downloads/fonts/anjalioldlipi/anjalioldlipi.zip; license: https://github.com/smc/AnjaliOldLipi |
 | Karumbi | `Karumbi/` | 1 | `OFL-1.1` (`LICENSE.txt`) | Kevin & Siji / SMC | https://smc.org.in/downloads/fonts/karumbi/karumbi.zip; license: https://github.com/smc/Karumbi |
-| Malini | `Malini/` | 16 | `OFL-1.1` (`OFL.txt`) | Santhosh Thottingal / SMC | https://smc.org.in/downloads/fonts/malini/Malini.zip (static TTF) |
+| Malini | `Malini/` | 1 | `OFL-1.1` (`OFL.txt`) | Santhosh Thottingal / SMC | https://smc.org.in/downloads/fonts/malini/Malini.zip (static TTF) |
 | Nupuram | `Nupuram/` | 32 | `OFL-1.1` (`OFL.txt`) | Santhosh Thottingal / SMC | https://smc.org.in/downloads/fonts/nupuram/Nupuram.zip (static TTF) |
 | Nupuram Calligraphy | `Nupuram-Calligraphy/` | 9 | `OFL-1.1` (`OFL.txt`) | Santhosh Thottingal / SMC | https://smc.org.in/downloads/fonts/nupuram/Nupuram-Calligraphy.zip (static TTF) |
 | Nupuram Dots | `Nupuram-Dots/` | 1 | `OFL-1.1` (`OFL.txt`) | Santhosh Thottingal / SMC | https://smc.org.in/downloads/fonts/nupuram/Nupuram-Dots.zip |

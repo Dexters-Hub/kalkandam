@@ -38,6 +38,16 @@ test('/css returns @font-face with CORS', async () => {
   assert.equal((await call('/css?family=zzzz-not-a-font')).status, 404);
 });
 
+test('ids retired by a font update still resolve to their replacement', async () => {
+  const font = FONTS.find((f) => f.aliases?.length);
+  if (!font) return;
+  const [old] = font.aliases;
+  assert.equal(resolveFonts(FONTS, [old])[0].id, font.id);
+  const css = await (await call(`/css?font=${old}`)).text();
+  assert.ok(css.includes(font.web), css);
+  assert.equal((await call(`/api/fonts/${old}`)).status, 200);
+});
+
 test('/api/fonts/:font prepares text for legacy fonts', async () => {
   const out = await (await call('/api/fonts/FML%20Karthika?text=%E0%B4%93%E0%B4%A3%E0%B4%82')).json();
   assert.equal(out.font.encoding, 'fml');

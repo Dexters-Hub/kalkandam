@@ -1,32 +1,91 @@
 name: Upstream fonts
 
-# Monthly check that the open fonts we preview match their latest upstream release.
+# Monthly check that the open fonts we preview match their latest upstream release. Stale families
+# are refreshed from upstream, rebuilt and sent as a pull request; anything left over goes in an issue.
 on:
   schedule:
     - cron: "0 3 1 * *"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   issues: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: upstream-fonts
   cancel-in-progress: false
 
+env:
+  BRANCH: bot/upstream-fonts
+
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Compare with upstream
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install font tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet fonttools==4.60.2 brotli==1.2.1
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Compare with upstream and refresh stale families
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/check_upstream.py --report "$RUNNER_TEMP/report.md"
+        run: python3 scripts/check_upstream.py --report "$RUNNER_TEMP/report.md" --refresh
+
+      - name: Rebuild, test and push the refresh
+        id: refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$(cat "$RUNNER_TEMP/report.md.refreshed")" -eq 0 ] || [ -z "$(git status --porcelain fonts)" ]; then
+            exit 0
+          fi
+          python3 scripts/build_fonts.py
+          node scripts/bump_font_version.mjs
+          npm test
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add -A fonts data js _redirects ./*.html
+          families=$(sed -n 's/^Refreshed from upstream: \(.*\)\. Check.*/\1/p' "$RUNNER_TEMP/report.md")
+          git commit -q -m "chore(fonts): refresh $(echo "$families" | tr '[:upper:]' '[:lower:]') from upstream"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "$BRANCH"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Open the pull request and run the tests on it
+        if: steps.refresh.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          body="$RUNNER_TEMP/report.md"
+          pr=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json url --jq '.[0].url // empty')
+          if [ -z "$pr" ]; then
+            pr=$(gh pr create --repo "$REPO" --head "$BRANCH" --base main --title "chore(fonts): refresh fonts from upstream" --body-file "$body") || pr=""
+          else
+            gh pr edit "$pr" --repo "$REPO" --body-file "$body"
+          fi
+          if [ -n "$pr" ]; then
+            printf '\nPull request: %s\n' "$pr" >> "$body"
+          else
+            # Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+            printf '\nThe refresh is on [`%s`](https://github.com/%s/compare/main...%s); open a pull request from it.\n' "$BRANCH" "$REPO" "$BRANCH" >> "$body"
+          fi
+          # Pushes made with this token don't trigger workflows, so start the required test check by hand.
+          gh workflow run test.yml --repo "$REPO" --ref "$BRANCH"
 
       - name: Open or update the tracking issue
         env:
