@@ -102,7 +102,7 @@ function hue(str) {
   return h % 360;
 }
 
-const FONT_VERSION = 3;
+const FONT_VERSION = 4;
 const fontLoads = new Map();
 const loadedFonts = new Set();
 const nearViewport = (el, margin = window.innerHeight) => {

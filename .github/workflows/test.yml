@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The upstream-fonts workflow starts this on its pull request branch.
+  workflow_dispatch:
 
 permissions:
   contents: read
