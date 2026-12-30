@@ -1,4 +1,3 @@
-import { initFestive } from './festive.js?v=2';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -39,7 +38,6 @@ export function initThemeToggle(motion) {
   });
   system.addEventListener('change', sync);
   sync();
-  initFestive(motion);
 }
 
 export function initToTop(motion) {

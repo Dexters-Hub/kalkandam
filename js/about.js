@@ -1,5 +1,5 @@
 import * as motion from './motion.js?v=50';
-import { initThemeToggle, initToTop, initStars, initFacts, initSiteStats, trackVisit, designerNames, personSlug, loadFontInfo } from './common.js?v=50';
+import { initThemeToggle, initToTop, initStars, initFacts, initSiteStats, trackVisit, designerNames, personSlug, loadFontInfo } from './common.js?v=55';
 import { FACTS } from './facts.js?v=18';
 
 const $ = (sel, root = document) => root.querySelector(sel);
