@@ -16,6 +16,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -25,6 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 UNICODE = ROOT / "fonts" / "unicode"
 FONT_RE = re.compile(r"\.(ttf|otf)$", re.I)
 MAX_BYTES = 80_000_000
+RETRIES = 3
+MAX_WAIT = 60
 
 
 def fetch(url, accept=None):
@@ -32,10 +36,26 @@ def fetch(url, accept=None):
     if accept:
         headers["Accept"] = accept
     token = os.environ.get("GITHUB_TOKEN")
-    if token and urllib.parse.urlparse(url).hostname == "api.github.com":
+    host = urllib.parse.urlparse(url).hostname
+    if token and host == "api.github.com":
         headers["Authorization"] = f"Bearer {token}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as res:
-        data = res.read(MAX_BYTES + 1)
+    # GitLab limits unauthenticated traffic per IP, and CI runners share IPs; a read_api token avoids that.
+    if os.environ.get("GITLAB_TOKEN") and host == "gitlab.com":
+        headers["PRIVATE-TOKEN"] = os.environ["GITLAB_TOKEN"]
+    for attempt in range(RETRIES + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as res:
+                data = res.read(MAX_BYTES + 1)
+            break
+        except urllib.error.HTTPError as err:
+            # Ride out short rate limits and server errors; a long ban (GitLab sends an hour) fails fast.
+            if attempt == RETRIES or not (err.code == 429 or err.code >= 500):
+                raise
+            after = err.headers.get("Retry-After", "")
+            wait = int(after) if after.isdigit() else 5 * 2 ** attempt
+            if wait > MAX_WAIT:
+                raise urllib.error.HTTPError(url, err.code, f"rate limited for {wait}s (set GITLAB_TOKEN)", err.headers, None) from err
+            time.sleep(wait)
     if len(data) > MAX_BYTES:
         raise ValueError(f"{url} is larger than {MAX_BYTES} bytes")
     return data

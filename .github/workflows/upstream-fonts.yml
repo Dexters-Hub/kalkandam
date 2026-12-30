@@ -42,6 +42,8 @@ jobs:
       - name: Compare with upstream and refresh stale families
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # Optional GitLab token with read_api scope, for the RIT fonts (GitLab rate-limits shared runner IPs).
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: python3 scripts/check_upstream.py --report "$RUNNER_TEMP/report.md" --refresh
 
       - name: Rebuild, test and push the refresh
