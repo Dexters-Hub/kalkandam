@@ -1,6 +1,7 @@
 {
   "name": "kalkandam",
   "version": "1.0.0",
+  "packageManager": "pnpm@12.23.0",
   "private": true,
   "description": "Kalkandam, a Malayalam font playground: preview, convert (Unicode ⇄ ML/FML, Manglish) and download 700 Malayalam fonts",
   "keywords": [

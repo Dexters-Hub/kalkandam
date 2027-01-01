@@ -1,4 +1,8 @@
-# Only settings: this is a single package, not a monorepo.
+# Only settings: this is a single package, not a monorepo. Needs pnpm 10+ (pinned in package.json).
+allowBuilds:
+  # wrangler's bundler and local runtime fetch their platform binaries on install.
+  esbuild: true
+  workerd: true
 overrides:
   # GHSA-25qv-j4h4-x525, GHSA-w7p6-25gg-jppr: miniflare (via wrangler, dev only) pins ws 8.23.1.
   # Drop this once miniflare ships with ws >= 8.23.4.
