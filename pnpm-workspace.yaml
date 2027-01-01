@@ -1,0 +1,5 @@
+# Only settings: this is a single package, not a monorepo.
+overrides:
+  # GHSA-25qv-j4h4-x525, GHSA-w7p6-25gg-jppr: miniflare (via wrangler, dev only) pins ws 8.23.1.
+  # Drop this once miniflare ships with ws >= 8.23.4.
+  "miniflare>ws": "8.23.4"
