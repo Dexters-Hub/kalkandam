@@ -35,16 +35,22 @@ def fetch(url, accept=None):
     headers = {"User-Agent": "kalkandam-upstream-check"}
     if accept:
         headers["Accept"] = accept
+    # Tokens go in unredirected headers, so they are not forwarded when a download redirects to a CDN.
+    secret = {}
     token = os.environ.get("GITHUB_TOKEN")
     host = urllib.parse.urlparse(url).hostname
     if token and host == "api.github.com":
-        headers["Authorization"] = f"Bearer {token}"
+        secret["Authorization"] = f"Bearer {token}"
     # GitLab limits unauthenticated traffic per IP, and CI runners share IPs; a read_api token avoids that.
-    if os.environ.get("GITLAB_TOKEN") and host == "gitlab.com":
-        headers["PRIVATE-TOKEN"] = os.environ["GITLAB_TOKEN"]
+    # It only counts on /api/v4 URLs: the website ignores it.
+    if os.environ.get("GITLAB_TOKEN") and host == "gitlab.com" and urllib.parse.urlparse(url).path.startswith("/api/"):
+        secret["PRIVATE-TOKEN"] = os.environ["GITLAB_TOKEN"]
     for attempt in range(RETRIES + 1):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as res:
+            req = urllib.request.Request(url, headers=headers)
+            for name, value in secret.items():
+                req.add_unredirected_header(name, value)
+            with urllib.request.urlopen(req, timeout=120) as res:
                 data = res.read(MAX_BYTES + 1)
             break
         except urllib.error.HTTPError as err:
@@ -95,7 +101,7 @@ def upstream(row):
     if m:
         project = urllib.parse.quote(f"rit-fonts/{m.group(1)}", safe="")
         tag = json.loads(fetch(f"https://gitlab.com/api/v4/projects/{project}/releases/permalink/latest"))["tag_name"]
-        data = fetch(f"https://gitlab.com/rit-fonts/{m.group(1)}/-/jobs/artifacts/{urllib.parse.quote(tag)}/download?job=build-tag")
+        data = fetch(f"https://gitlab.com/api/v4/projects/{project}/jobs/artifacts/{urllib.parse.quote(tag, safe='')}/download?job=build-tag")
         return "files", zip_fonts(data), f"release {tag}"
     m = re.match(r"https://github\.com/google/fonts/tree/main/(.+?)/?$", src)
     if m:
